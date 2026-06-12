@@ -10,11 +10,12 @@
 # workspace or baked into the container before submitting.
 
 set -e
+set -u
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+export LIMIT="${LIMIT:-48}"
+export SAMPLES="${SAMPLES:-8}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-192}"
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+bash scripts/reproduce.sh

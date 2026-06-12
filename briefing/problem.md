@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+How can an LLM choose the best answer from multiple sampled responses at test time without training or running an external reward model?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Best-of-N sampling can improve reasoning accuracy, but expensive reward models and answer-only voting are not always practical. A good selector should improve accuracy over a single sampled answer, scale with more candidates, and remain usable on fixed-answer reasoning tasks where final answers can be checked.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system generates multiple candidate responses for each problem, selects one candidate under a fixed sample budget, and achieves higher answer accuracy than simple baselines such as the first valid sampled answer, average log-probability/perplexity selection, and majority voting. It should report invalid-answer rate and use the same generated candidate pool for every selector.

@@ -16,4 +16,16 @@
 
 set -e
 
-# uv pip install --system <packages>
+if ! command -v uv >/dev/null 2>&1; then
+  python -m pip install uv
+fi
+
+uv pip install --system \
+  torch \
+  transformers \
+  accelerate \
+  datasets \
+  huggingface_hub \
+  safetensors \
+  sentencepiece \
+  tqdm

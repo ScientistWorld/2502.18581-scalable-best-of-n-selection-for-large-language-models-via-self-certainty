@@ -7,8 +7,28 @@
 #   bash scripts/method.sh
 
 set -e
+set -u
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+LIMIT="${LIMIT:-64}"
+SAMPLES="${SAMPLES:-8}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
+MODEL="${MODEL:-data/downloads/Qwen2.5-1.5B-Instruct}"
+DATA="${DATA:-data/downloads/gsm8k/test.jsonl}"
+
+python -m method.self_certainty \
+  --data "$DATA" \
+  --model "$MODEL" \
+  --output "$OUTPUT" \
+  --limit "$LIMIT" \
+  --samples "$SAMPLES" \
+  --max-new-tokens "$MAX_NEW_TOKENS" \
+  --temperature 0.6 \
+  --top-p 0.9 \
+  --n-values 8 \
+  --borda-powers 0.3 0.7 1.2 \
+  --resume
+
+bash scripts/evaluate.sh "$OUTPUT"

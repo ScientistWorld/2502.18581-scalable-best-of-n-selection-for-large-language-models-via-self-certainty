@@ -14,7 +14,11 @@
 #   bash scripts/baseline.sh <name>
 
 set -e
+set -u
 
 cd /home/user
 
-# TODO: run baseline
+INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
+OUTPUT="${2:-outputs/baseline/gsm8k_qwen15b_baselines.jsonl}"
+
+python -m baseline.baselines --input "$INPUT" --output "$OUTPUT"

@@ -15,7 +15,10 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-12 17:39] - none
+- Read the paper and inspected the authors' code release.
+- Implemented the self-certainty token-distribution score and Borda voting pipeline for a scaled GSM8K reproduction.
+- Prepared scripts, environment setup, reference targets, and evaluation code for the first GPU job.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped.

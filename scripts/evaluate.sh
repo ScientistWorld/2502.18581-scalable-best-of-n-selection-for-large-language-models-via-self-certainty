@@ -21,10 +21,13 @@
 # Called from run.sh after training, or independently.
 
 set -e
+set -u
 
 cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
+OUTPUT="${2:-scoring/scores.json}"
+
+python -m eval.evaluate_gsm8k --input "$INPUT" --output "$OUTPUT"

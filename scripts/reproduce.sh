@@ -15,10 +15,10 @@
 # so other agents can easily run a full loop of reproduction and get the paper's numbers.
 
 set -e
+set -u
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+LIMIT="${LIMIT:-64}" SAMPLES="${SAMPLES:-8}" bash scripts/method.sh
+bash scripts/baseline.sh
+bash scripts/evaluate.sh outputs/self_certainty/gsm8k_qwen15b.jsonl scoring/scores.json
