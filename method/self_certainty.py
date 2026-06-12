@@ -20,6 +20,19 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from data.gsm8k import build_cot_prompt, extract_prediction, iter_gsm8k
 
 
+def format_prompt(tokenizer: AutoTokenizer, question: str) -> str:
+    """Format the problem with the model's chat template when available."""
+
+    content = build_cot_prompt(question)
+    if getattr(tokenizer, "chat_template", None):
+        return tokenizer.apply_chat_template(
+            [{"role": "user", "content": content}],
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+    return content
+
+
 def self_certainty_from_logits(logits: torch.Tensor, vocab_size: int) -> float:
     """Return mean KL(U || p) up to the paper's sign convention.
 
@@ -172,7 +185,7 @@ def run_generation(args: argparse.Namespace) -> None:
         for row_idx, example in enumerate(examples, start=1):
             if example.id in done_ids:
                 continue
-            prompt = build_cot_prompt(example.question)
+            prompt = format_prompt(tokenizer, example.question)
             prompt_inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
             candidates = []
             print(

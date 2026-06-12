@@ -56,11 +56,13 @@ def evaluate_artifact(path: str | Path) -> dict[str, Any]:
     # Benefit/constraint summary: Borda should improve over majority voting while
     # preserving the same model and sample budget. This gap is useful for quick
     # comparisons and is computed from actual scored methods.
-    if "borda_p1p2_n8" in results and "self_consistency_n8" in results:
-        results["borda_p1p2_n8"]["accuracy_gain_vs_self_consistency"] = (
-            results["borda_p1p2_n8"]["accuracy"]
-            - results["self_consistency_n8"]["accuracy"]
-        )
+    if "self_consistency_n8" in results:
+        sc_accuracy = results["self_consistency_n8"]["accuracy"]
+        for name, metrics in results.items():
+            if name.startswith("borda_"):
+                metrics["accuracy_gain_vs_self_consistency"] = (
+                    metrics["accuracy"] - sc_accuracy
+                )
     if "self_certainty_n8" in results and "first_answer_n8" in results:
         results["self_certainty_n8"]["accuracy_gain_vs_first_answer"] = (
             results["self_certainty_n8"]["accuracy"]

@@ -13,11 +13,12 @@
 - Job `554d6bc4-792` loaded Qwen2.5-1.5B-Instruct successfully but failed before completing the first example because the installed Transformers generation API rejected the `generator=` keyword argument.
 - Job `fa9c908c-f88` completed 8 GSM8K examples end-to-end, but the resulting self-certainty values were `Infinity` because generation-time scores had already been top-p filtered. Those scores are invalid for the paper's method and are not counted as a milestone.
 - Job `e7cee83a-a37` completed the corrected full-logit method on 8 GSM8K examples. Borda `p=1.2` scored 12.5% accuracy versus 0.0% for self-consistency, with finite mean selected self-certainty. The run reached `method_runs`, but every selected output used the full 128-token cap, so the result is too truncated and too small to support the core claim.
+- Job `cd9ccc24-4d2` completed the corrected full-logit method on 64 GSM8K examples. Borda `p=0.3` scored 64.06% accuracy versus 62.5% for self-consistency, but all generated candidates hit the 384-token cap and several continued into unrelated prompt text after the answer, so the result is treated as diagnostic rather than final core-claim evidence.
 
 ## Remaining
 
-- Run a larger 64-question GSM8K subset with a 384-token generation cap.
-- Compare Borda voting against first-answer, perplexity, and self-consistency baselines on the larger run.
+- Rerun the 64-question GSM8K subset with the model's chat template so responses terminate normally.
+- Compare all Borda powers against first-answer, perplexity, and self-consistency baselines on the chat-formatted run.
 - If results are too noisy on the initial subset, increase the evaluated GSM8K subset size within budget.
 
 ## Issues
@@ -25,6 +26,7 @@
 - The paper's main model, Llama-3.1-8B-Instruct, may be gated and is more expensive than needed for the first scaled reproduction.
 - The first job failed before producing scores. Fix applied: seed `torch` before each sampled generation instead of passing a per-sample `generator` object to `model.generate`.
 - The second job exposed a scoring bug. Fix applied: recompute full next-token logits on `prompt + sampled_output`, then compute self-certainty and average log-probability from those unfiltered logits.
+- The 64-question run exposed a prompt-formatting issue with Qwen2.5-Instruct. Fix applied: use the tokenizer's chat template when available before generation and scoring.
 
 ## Deviations from Paper
 

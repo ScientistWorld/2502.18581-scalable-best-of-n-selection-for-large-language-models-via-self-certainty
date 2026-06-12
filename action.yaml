@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run corrected self-certainty on 64 GSM8K questions with 384-token generations to reduce truncation and test the Borda-vs-self-consistency core claim."
+notes: "Rerun 64-question GSM8K self-certainty with Qwen chat-template prompts and full-logit scoring; expect shorter terminated outputs and core-claim evidence."
