@@ -27,8 +27,6 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
-gpus: 1
-test: false
-milestone: method_runs
-notes: "Rerun 64-question GSM8K self-certainty with Qwen chat-template prompts and full-logit scoring; expect shorter terminated outputs and core-claim evidence."
+action: done
+milestone: core_claim
+notes: "Reproduced the core GSM8K Best-of-N claim: self-certainty Borda voting beat same-pool self-consistency on the 64-question Qwen2.5-1.5B run, with reusable method/eval scripts and validated scoring."

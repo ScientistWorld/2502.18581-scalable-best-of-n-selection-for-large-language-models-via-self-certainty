@@ -6,6 +6,7 @@
 - Implemented a GSM8K Best-of-N pipeline in `method/self_certainty.py` that writes candidate generations, extracted answers, confidence scores, and selections.
 - Implemented `eval/evaluate_gsm8k.py`, which reads saved method artifacts and writes `scoring/scores.json` without importing from `method/`.
 - Added scripts for download, method execution, baseline extraction, evaluation, and end-to-end reproduction.
+- The packaged reproduction now defaults to the successful chat-template configuration used for the core result: 64 GSM8K questions, 8 sampled candidates, 384 generated tokens, full-logit self-certainty scoring, and same-pool selectors.
 
 ## Results
 
@@ -14,12 +15,12 @@
 - Job `fa9c908c-f88` completed 8 GSM8K examples end-to-end, but the resulting self-certainty values were `Infinity` because generation-time scores had already been top-p filtered. Those scores are invalid for the paper's method and are not counted as a milestone.
 - Job `e7cee83a-a37` completed the corrected full-logit method on 8 GSM8K examples. Borda `p=1.2` scored 12.5% accuracy versus 0.0% for self-consistency, with finite mean selected self-certainty. The run reached `method_runs`, but every selected output used the full 128-token cap, so the result is too truncated and too small to support the core claim.
 - Job `cd9ccc24-4d2` completed the corrected full-logit method on 64 GSM8K examples. Borda `p=0.3` scored 64.06% accuracy versus 62.5% for self-consistency, but all generated candidates hit the 384-token cap and several continued into unrelated prompt text after the answer, so the result is treated as diagnostic rather than final core-claim evidence.
+- Job `2cd99031-20d` completed the corrected full-logit method with Qwen chat-template prompts on 64 GSM8K examples. The core fixed-answer claim is reproduced: Borda `p=0.3` and `p=0.7` each scored 76.56% accuracy, versus 71.88% for self-consistency, 62.50% for perplexity selection, and 59.38% for first-answer selection. Direct self-certainty selection scored 64.06%, improving 4.69 points over first-answer. All selectors maintained 100% valid answer extraction.
 
 ## Remaining
 
-- Rerun the 64-question GSM8K subset with the model's chat template so responses terminate normally.
-- Compare all Borda powers against first-answer, perplexity, and self-consistency baselines on the chat-formatted run.
-- If results are too noisy on the initial subset, increase the evaluated GSM8K subset size within budget.
+- Higher milestones would require broader coverage: a larger GSM8K subset or full test set, N=64 sampling as in additional paper settings, and more benchmark datasets.
+- The current environment is usable as a research gym for the core GSM8K Best-of-N selection setting.
 
 ## Issues
 
@@ -27,8 +28,9 @@
 - The first job failed before producing scores. Fix applied: seed `torch` before each sampled generation instead of passing a per-sample `generator` object to `model.generate`.
 - The second job exposed a scoring bug. Fix applied: recompute full next-token logits on `prompt + sampled_output`, then compute self-certainty and average log-probability from those unfiltered logits.
 - The 64-question run exposed a prompt-formatting issue with Qwen2.5-Instruct. Fix applied: use the tokenizer's chat template when available before generation and scoring.
+- The successful run still has 119 of 512 candidates reaching the 384-token cap, but selected answers are extractable for every evaluated question and the same cap applies to all selectors.
 
 ## Deviations from Paper
 
 - Model scale: the paper reports Table 1 with Llama-3.1-8B-Instruct. This workspace uses Qwen2.5-1.5B-Instruct from the shared cache for the initial reproduction because it is open and fits comfortably in the available budget. The algorithm is unchanged: sampled candidates are scored from full next-token distributions and selected by direct confidence or confidence-ranked voting.
-- Dataset scale: the paper evaluates the full GSM8K validation/test setting with repeated trials. The first submitted job uses a subset to validate the environment and core claim before scaling.
+- Dataset scale: the paper evaluates the full GSM8K validation/test setting with repeated trials. This reproduction validates the core claim on a 64-question GSM8K subset to fit the available turnaround budget.

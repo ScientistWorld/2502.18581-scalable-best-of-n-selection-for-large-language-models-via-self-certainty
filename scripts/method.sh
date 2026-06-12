@@ -13,11 +13,11 @@ cd /home/user
 
 LIMIT="${LIMIT:-64}"
 SAMPLES="${SAMPLES:-8}"
-MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
+MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}"
 OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
 MODEL="${MODEL:-data/downloads/Qwen2.5-1.5B-Instruct}"
 DATA="${DATA:-data/downloads/gsm8k/test.jsonl}"
-RESUME="${RESUME:-1}"
+RESUME="${RESUME:-0}"
 
 resume_args=()
 if [ "$RESUME" = "1" ] || [ "$RESUME" = "true" ]; then

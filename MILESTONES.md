@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -36,5 +36,10 @@
 - Reviewed job `cd9ccc24-4d2`: the 64-question run completed and Borda `p=0.3` slightly beat self-consistency.
 - Found that all candidates hit the 384-token cap and sometimes continued after the answer, so the next run uses Qwen's chat template before considering `core_claim`.
 
+### [2026-06-12 19:52] - core_claim
+- Reviewed job `2cd99031-20d`: the chat-template run completed on 64 GSM8K questions with full-logit self-certainty scoring and 8 sampled candidates per question.
+- Borda voting with self-certainty ranks reached 76.56% accuracy for `p=0.3` and `p=0.7`, versus 71.88% for same-pool self-consistency and 59.38% for first-answer selection.
+- The run maintained 100% valid answer extraction, so the core claim is reproduced on the scaled accessible setting.
+
 ## Stop Justification
-- Not stopped.
+- Stopping at `core_claim`: the reusable environment is packaged, validated, and includes method, baseline, evaluation, scoring targets, and reproduced scores. Higher milestones would require larger subsets, N=64 sampling, or additional benchmarks beyond the minimum core reproduction.
