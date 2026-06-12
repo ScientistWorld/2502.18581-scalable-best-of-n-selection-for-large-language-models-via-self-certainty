@@ -17,6 +17,12 @@ MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
 OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
 MODEL="${MODEL:-data/downloads/Qwen2.5-1.5B-Instruct}"
 DATA="${DATA:-data/downloads/gsm8k/test.jsonl}"
+RESUME="${RESUME:-1}"
+
+resume_args=()
+if [ "$RESUME" = "1" ] || [ "$RESUME" = "true" ]; then
+  resume_args+=(--resume)
+fi
 
 python -m method.self_certainty \
   --data "$DATA" \
@@ -29,6 +35,6 @@ python -m method.self_certainty \
   --top-p 0.9 \
   --n-values 8 \
   --borda-powers 0.3 0.7 1.2 \
-  --resume
+  "${resume_args[@]}"
 
 bash scripts/evaluate.sh "$OUTPUT"

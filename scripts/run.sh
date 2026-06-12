@@ -30,5 +30,6 @@ PY
 export LIMIT="${LIMIT:-8}"
 export SAMPLES="${SAMPLES:-8}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-128}"
+export RESUME="${RESUME:-0}"
 
 bash scripts/reproduce.sh

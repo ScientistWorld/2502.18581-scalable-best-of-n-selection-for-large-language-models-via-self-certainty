@@ -28,17 +28,18 @@ def self_certainty_from_logits(logits: torch.Tensor, vocab_size: int) -> float:
     Higher values indicate a more peaked next-token distribution.
     """
 
+    if logits.numel() == 0:
+        return float("-inf")
+    vocab_size = int(logits.shape[-1])
     log_probs = F.log_softmax(logits.float(), dim=-1)
     token_scores = -(log_probs.mean(dim=-1)) - math.log(vocab_size)
     return float(token_scores.mean().item())
 
 
-def avg_logprob_from_scores(
-    scores: tuple[torch.Tensor, ...], generated_ids: torch.Tensor
-) -> float:
+def avg_logprob_from_logits(logits: torch.Tensor, generated_ids: torch.Tensor) -> float:
     token_logps = []
-    for step, token_id in zip(scores, generated_ids.tolist(), strict=True):
-        log_probs = F.log_softmax(step[0].float(), dim=-1)
+    for step_logits, token_id in zip(logits, generated_ids.tolist(), strict=True):
+        log_probs = F.log_softmax(step_logits.float(), dim=-1)
         token_logps.append(float(log_probs[token_id].item()))
     if not token_logps:
         return float("-inf")
@@ -166,7 +167,8 @@ def run_generation(args: argparse.Namespace) -> None:
         f"(samples={args.samples}, max_new_tokens={args.max_new_tokens})",
         flush=True,
     )
-    with output_path.open("a") as out:
+    output_mode = "a" if args.resume else "w"
+    with output_path.open(output_mode) as out:
         for row_idx, example in enumerate(examples, start=1):
             if example.id in done_ids:
                 continue
@@ -189,7 +191,6 @@ def run_generation(args: argparse.Namespace) -> None:
                     temperature=args.temperature,
                     top_p=args.top_p,
                     return_dict_in_generate=True,
-                    output_scores=True,
                     pad_token_id=tokenizer.pad_token_id,
                     eos_token_id=tokenizer.eos_token_id,
                 )
@@ -199,8 +200,11 @@ def run_generation(args: argparse.Namespace) -> None:
                     eos_positions = (generated_ids == tokenizer.eos_token_id).nonzero()
                     if len(eos_positions) > 0:
                         generated_ids = generated_ids[: int(eos_positions[0]) + 1]
-                scores = result.scores[: len(generated_ids)]
-                logits = torch.cat([score.detach().cpu() for score in scores], dim=0)
+                full_ids = result.sequences[:, : prompt_len + len(generated_ids)]
+                full_logits = model(full_ids).logits[0]
+                logits = full_logits[
+                    prompt_len - 1 : prompt_len - 1 + len(generated_ids)
+                ].detach().cpu()
                 text = tokenizer.decode(generated_ids, skip_special_tokens=True)
                 candidates.append(
                     {
@@ -208,7 +212,7 @@ def run_generation(args: argparse.Namespace) -> None:
                         "text": text,
                         "prediction": extract_prediction(text),
                         "self_certainty": self_certainty_from_logits(logits, model.config.vocab_size),
-                        "avg_logprob": avg_logprob_from_scores(scores, generated_ids),
+                        "avg_logprob": avg_logprob_from_logits(logits, generated_ids),
                         "num_tokens": int(len(generated_ids)),
                     }
                 )

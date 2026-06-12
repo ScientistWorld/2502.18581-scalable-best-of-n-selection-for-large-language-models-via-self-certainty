@@ -9,11 +9,13 @@
 
 ## Results
 
-- No reproduced scores yet. Job `554d6bc4-792` loaded Qwen2.5-1.5B-Instruct successfully but failed before completing the first example because the installed Transformers generation API rejected the `generator=` keyword argument.
+- No valid reproduced scores yet.
+- Job `554d6bc4-792` loaded Qwen2.5-1.5B-Instruct successfully but failed before completing the first example because the installed Transformers generation API rejected the `generator=` keyword argument.
+- Job `fa9c908c-f88` completed 8 GSM8K examples end-to-end, but the resulting self-certainty values were `Infinity` because generation-time scores had already been top-p filtered. Those scores are invalid for the paper's method and are not counted as a milestone.
 
 ## Remaining
 
-- Submit the fixed smoke job and inspect `outputs/self_certainty/gsm8k_qwen15b.jsonl` plus `scoring/scores.json`.
+- Submit the corrected full-logit smoke job and inspect `outputs/self_certainty/gsm8k_qwen15b.jsonl` plus `scoring/scores.json`.
 - If the method runs, compare Borda voting against first-answer, perplexity, and self-consistency baselines.
 - If results are too noisy on the initial subset, increase the evaluated GSM8K subset size within budget.
 
@@ -21,6 +23,7 @@
 
 - The paper's main model, Llama-3.1-8B-Instruct, may be gated and is more expensive than needed for the first scaled reproduction.
 - The first job failed before producing scores. Fix applied: seed `torch` before each sampled generation instead of passing a per-sample `generator` object to `model.generate`.
+- The second job exposed a scoring bug. Fix applied: recompute full next-token logits on `prompt + sampled_output`, then compute self-certainty and average log-probability from those unfiltered logits.
 
 ## Deviations from Paper
 

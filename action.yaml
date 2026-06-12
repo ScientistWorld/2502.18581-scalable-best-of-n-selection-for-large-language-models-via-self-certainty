@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry fixed self-certainty smoke test on 8 GSM8K questions after removing unsupported generator kwarg; expect method artifact and scoring/scores.json."
+notes: "Run corrected self-certainty smoke test on 8 GSM8K questions using recomputed full logits; expect finite scores and method_runs if successful."
