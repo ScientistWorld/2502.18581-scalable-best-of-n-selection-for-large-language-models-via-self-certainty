@@ -42,4 +42,4 @@
 - The run maintained 100% valid answer extraction, so the core claim is reproduced on the scaled accessible setting.
 
 ## Stop Justification
-- Stopping at `core_claim`: the reusable environment is packaged, validated, and includes method, baseline, evaluation, scoring targets, and reproduced scores. Higher milestones would require larger subsets, N=64 sampling, or additional benchmarks beyond the minimum core reproduction.
+- Completed at milestone `core_claim`.
