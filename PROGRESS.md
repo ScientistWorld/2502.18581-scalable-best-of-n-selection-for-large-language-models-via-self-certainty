@@ -9,14 +9,15 @@
 
 ## Results
 
-- No valid reproduced scores yet.
+- Valid smoke scores exist for the corrected method, but they are not sufficient for `core_claim`.
 - Job `554d6bc4-792` loaded Qwen2.5-1.5B-Instruct successfully but failed before completing the first example because the installed Transformers generation API rejected the `generator=` keyword argument.
 - Job `fa9c908c-f88` completed 8 GSM8K examples end-to-end, but the resulting self-certainty values were `Infinity` because generation-time scores had already been top-p filtered. Those scores are invalid for the paper's method and are not counted as a milestone.
+- Job `e7cee83a-a37` completed the corrected full-logit method on 8 GSM8K examples. Borda `p=1.2` scored 12.5% accuracy versus 0.0% for self-consistency, with finite mean selected self-certainty. The run reached `method_runs`, but every selected output used the full 128-token cap, so the result is too truncated and too small to support the core claim.
 
 ## Remaining
 
-- Submit the corrected full-logit smoke job and inspect `outputs/self_certainty/gsm8k_qwen15b.jsonl` plus `scoring/scores.json`.
-- If the method runs, compare Borda voting against first-answer, perplexity, and self-consistency baselines.
+- Run a larger 64-question GSM8K subset with a 384-token generation cap.
+- Compare Borda voting against first-answer, perplexity, and self-consistency baselines on the larger run.
 - If results are too noisy on the initial subset, increase the evaluated GSM8K subset size within budget.
 
 ## Issues
