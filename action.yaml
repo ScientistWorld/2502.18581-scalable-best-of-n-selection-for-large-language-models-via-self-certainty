@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Smoke-test the self-certainty Best-of-N pipeline on a 48-question GSM8K subset with Qwen2.5-1.5B-Instruct; expect method artifacts and scoring/scores.json."
+notes: "Retry fixed self-certainty smoke test on 8 GSM8K questions after removing unsupported generator kwarg; expect method artifact and scoring/scores.json."

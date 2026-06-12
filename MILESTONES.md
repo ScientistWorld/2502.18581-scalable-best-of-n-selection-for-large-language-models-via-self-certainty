@@ -20,5 +20,9 @@
 - Implemented the self-certainty token-distribution score and Borda voting pipeline for a scaled GSM8K reproduction.
 - Prepared scripts, environment setup, reference targets, and evaluation code for the first GPU job.
 
+### [2026-06-12 17:54] - none
+- Reviewed failed job `554d6bc4-792`: model loading succeeded, but generation failed because `model.generate` rejected the `generator` argument.
+- Patched sampling seed control to use `torch.manual_seed` per sample and reduced the next smoke job to 8 GSM8K examples.
+
 ## Stop Justification
 - Not stopped.

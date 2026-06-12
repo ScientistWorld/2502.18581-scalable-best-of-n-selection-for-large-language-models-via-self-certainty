@@ -14,8 +14,21 @@ set -u
 
 cd /home/user
 
-export LIMIT="${LIMIT:-48}"
+python - <<'PY'
+import os
+import sys
+import torch
+import transformers
+
+print(f"[run] python={sys.version.split()[0]}")
+print(f"[run] torch={torch.__version__} cuda_available={torch.cuda.is_available()}")
+print(f"[run] transformers={transformers.__version__}")
+print(f"[run] model_path_exists={os.path.exists('/home/user/data/downloads/Qwen2.5-1.5B-Instruct')}")
+print(f"[run] gsm8k_path_exists={os.path.exists('/home/user/data/downloads/gsm8k/test.jsonl')}")
+PY
+
+export LIMIT="${LIMIT:-8}"
 export SAMPLES="${SAMPLES:-8}"
-export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-192}"
+export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-128}"
 
 bash scripts/reproduce.sh

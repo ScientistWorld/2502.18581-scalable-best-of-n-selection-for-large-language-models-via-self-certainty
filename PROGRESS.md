@@ -9,17 +9,18 @@
 
 ## Results
 
-- No reproduced scores yet. The first GPU job will run the method on a GSM8K subset with `N=8` candidates per question.
+- No reproduced scores yet. Job `554d6bc4-792` loaded Qwen2.5-1.5B-Instruct successfully but failed before completing the first example because the installed Transformers generation API rejected the `generator=` keyword argument.
 
 ## Remaining
 
-- Submit and inspect the first GPU job.
+- Submit the fixed smoke job and inspect `outputs/self_certainty/gsm8k_qwen15b.jsonl` plus `scoring/scores.json`.
 - If the method runs, compare Borda voting against first-answer, perplexity, and self-consistency baselines.
 - If results are too noisy on the initial subset, increase the evaluated GSM8K subset size within budget.
 
 ## Issues
 
 - The paper's main model, Llama-3.1-8B-Instruct, may be gated and is more expensive than needed for the first scaled reproduction.
+- The first job failed before producing scores. Fix applied: seed `torch` before each sampled generation instead of passing a per-sample `generator` object to `model.generate`.
 
 ## Deviations from Paper
 

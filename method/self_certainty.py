@@ -139,8 +139,10 @@ def run_generation(args: argparse.Namespace) -> None:
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
+    print(f"[self-certainty] Loading tokenizer from {args.model}", flush=True)
     tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"[self-certainty] Loading model on {device}", flush=True)
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
         local_files_only=True,
@@ -158,16 +160,28 @@ def run_generation(args: argparse.Namespace) -> None:
                     done_ids.add(json.loads(line)["id"])
 
     examples = list(iter_gsm8k(args.data, args.limit))
+    remaining = sum(1 for example in examples if example.id not in done_ids)
+    print(
+        f"[self-certainty] Writing {remaining} examples to {output_path} "
+        f"(samples={args.samples}, max_new_tokens={args.max_new_tokens})",
+        flush=True,
+    )
     with output_path.open("a") as out:
-        for example in examples:
+        for row_idx, example in enumerate(examples, start=1):
             if example.id in done_ids:
                 continue
             prompt = build_cot_prompt(example.question)
             prompt_inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
             candidates = []
+            print(
+                f"[self-certainty] Example {row_idx}/{len(examples)} id={example.id}",
+                flush=True,
+            )
             for sample_idx in range(args.samples):
-                generator = torch.Generator(device=model.device)
-                generator.manual_seed(args.seed + sample_idx + 1009 * len(done_ids))
+                seed = args.seed + sample_idx + 1009 * len(done_ids)
+                torch.manual_seed(seed)
+                if torch.cuda.is_available():
+                    torch.cuda.manual_seed_all(seed)
                 result = model.generate(
                     **prompt_inputs,
                     max_new_tokens=args.max_new_tokens,
@@ -178,7 +192,6 @@ def run_generation(args: argparse.Namespace) -> None:
                     output_scores=True,
                     pad_token_id=tokenizer.pad_token_id,
                     eos_token_id=tokenizer.eos_token_id,
-                    generator=generator,
                 )
                 prompt_len = prompt_inputs["input_ids"].shape[1]
                 generated_ids = result.sequences[0, prompt_len:]
@@ -219,6 +232,7 @@ def run_generation(args: argparse.Namespace) -> None:
             out.write(json.dumps(row) + "\n")
             out.flush()
             done_ids.add(example.id)
+            print(f"[self-certainty] Finished id={example.id}", flush=True)
 
 
 def main() -> None:
