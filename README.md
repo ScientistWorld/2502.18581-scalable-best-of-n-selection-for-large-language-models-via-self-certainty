@@ -125,4 +125,4 @@ Use the GSM8K test split. Generate a fixed pool of `N=8` sampled chain-of-though
 **Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
