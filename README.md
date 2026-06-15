@@ -122,6 +122,11 @@ Use the GSM8K test split. Generate a fixed pool of `N=8` sampled chain-of-though
 - **Working time**: 30m | **GPU**: 0.0h
 - **Jobs**: 5 total (4 completed, 1 failed)
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `method_runs` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+- **Jobs**: 5 total (4 completed, 1 failed)
+
 
 ---
 
