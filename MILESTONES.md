@@ -19,5 +19,10 @@
 - `borda_p0p7_n64` reached 68.75% accuracy versus 62.50% for same-pool `self_consistency_n64`, while maintaining 100% valid answer extraction.
 - Fixed the scoring scripts so expanded-run metrics are written from the requested artifact and N-specific gains are compared against matching N-specific baselines.
 
+### [2026-06-18 21:39] - core_claim_plus
+- Extended the N=64 candidate-pool artifact to 27 completed GSM8K examples before the scheduler timeout killed the run during the last requested example.
+- The updated 27-row scores still support the expanded setting: `borda_p0p7_n64` reached 70.37% accuracy versus 66.67% for same-pool `self_consistency_n64`, with 100% valid answer extraction.
+- The next submission resumes the same artifact and targets the one missing example needed for the 28-row expanded checkpoint.
+
 ## Stop Justification
-- Current milestone is `core_claim_plus`. The next submitted job continues the N=64 artifact from 16 to 28 examples to make the expanded setting more stable.
+- Current milestone is `core_claim_plus`. The next submitted job continues the N=64 artifact from 27 to 28 examples to finish the current expanded checkpoint.

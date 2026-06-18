@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume expanded GSM8K N=64 run from 16 completed examples, targeting 28 examples total after fixing artifact-specific scoring and N-matched gain metrics."
+notes: "Resume expanded GSM8K N=64 run from 27 completed examples, targeting the one remaining example needed for the 28-example checkpoint."
