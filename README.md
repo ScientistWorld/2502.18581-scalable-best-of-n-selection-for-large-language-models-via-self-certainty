@@ -167,7 +167,7 @@ Use the GSM8K test split. Generate a fixed pool of `N=8` sampled chain-of-though
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
