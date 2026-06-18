@@ -30,4 +30,4 @@
 - `python validate.py --compare` passed with method-independent evaluation and artifact-derived scores.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The environment now demonstrates the paper's core fixed-answer Best-of-N claim at N=8 and an additional N=64 candidate-pool setting; higher milestones would require more datasets or broader table coverage rather than fixing a remaining environment issue.
+- Completed at milestone `core_claim_plus`.
