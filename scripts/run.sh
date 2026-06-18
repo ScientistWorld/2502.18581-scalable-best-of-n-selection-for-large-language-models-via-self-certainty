@@ -27,15 +27,21 @@ print(f"[run] model_path_exists={os.path.exists('/home/user/data/downloads/Qwen2
 print(f"[run] gsm8k_path_exists={os.path.exists('/home/user/data/downloads/gsm8k/test.jsonl')}")
 PY
 
-export LIMIT="${LIMIT:-36}"
+export LIMIT="${LIMIT:-48}"
 export SAMPLES="${SAMPLES:-64}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}"
 export RESUME="${RESUME:-1}"
-export N_VALUES="${N_VALUES:-8 64}"
+export N_VALUES="${N_VALUES:-8 16 32 64}"
 export BORDA_POWERS="${BORDA_POWERS:-0.3 0.7 1.2}"
 export OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b_n64.jsonl}"
 
 if [ -s "$OUTPUT" ]; then
+  echo "[run] Refreshing selections from existing artifact before resume: $OUTPUT"
+  python -m method.self_certainty \
+    --output "$OUTPUT" \
+    --n-values $N_VALUES \
+    --borda-powers $BORDA_POWERS \
+    --rescore-only
   echo "[run] Refreshing scores from existing artifact before resume: $OUTPUT"
   bash scripts/evaluate.sh "$OUTPUT" scoring/scores.json
 fi

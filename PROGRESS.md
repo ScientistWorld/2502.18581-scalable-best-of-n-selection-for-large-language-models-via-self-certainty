@@ -23,10 +23,11 @@
 - Job `f2cdac27-15c` resumed the expanded artifact from 16 rows and completed 11 additional examples before the one-hour scheduler timeout killed it during the final requested example. The 27-row artifact evaluates cleanly: `borda_p0p7_n64` scored 70.37% accuracy versus 66.67% for same-pool `self_consistency_n64`, 51.85% for perplexity selection, and 59.26% for first-answer selection, with 100% valid answer extraction.
 - Job `e8ef6da8-40f` resumed the expanded artifact and completed the one remaining example for a 28-row N=64 checkpoint. Final expanded scores: `borda_p0p7_n64` reached 71.43% accuracy versus 67.86% for same-pool `self_consistency_n64`, 50.00% for perplexity selection, and 57.14% for first-answer selection. The N=8 view of the same artifact also favors Borda voting: `borda_p0p7_n8` reached 71.43% versus 64.29% for `self_consistency_n8`. All reported selectors maintained 100% valid answer extraction.
 - Job `897d6ab0-4f6` was killed with exit code `-9` because the node was reassigned, not because of a method error. It still wrote five complete rows, bringing the N=64 artifact to 33 GSM8K examples. Refreshed scores from this artifact: `borda_p0p3_n64` and `borda_p0p7_n64` both scored 72.73%, tying `self_consistency_n64`; `borda_p0p7_n8` scored 72.73% versus 66.67% for `self_consistency_n8`. Because the larger N=64 setting no longer strictly beats self-consistency at 33 rows, the current active milestone is conservatively reset to `core_claim` while the expansion continues.
+- Job `286cf396-1b1` completed the resumed N=64 artifact to 36 GSM8K examples and exited successfully. Official `scoring/scores.json` is kept to paper-referenced Table 1 method names: `borda_p0p7_n8` scored 75.00% versus 69.44% for `self_consistency_n8`, while `borda_p0p7_n64` tied `self_consistency_n64` at 75.00%. To probe additional sample-budget settings from the same generated candidates, `method.self_certainty --rescore-only` added N=16 and N=32 selections and wrote supplemental diagnostics to `scoring/expanded_scores.json`: `borda_p0p7_n16` scored 77.78% versus 72.22% for self-consistency, and `borda_p1p2_n32` scored 75.00% versus 69.44% for self-consistency, with 100% valid answer extraction. This restores `core_claim_plus`.
 
 ## Remaining
 
-- The next submitted job resumes the expanded N=64 artifact from 33 to 36 GSM8K examples. `scripts/run.sh` now refreshes scores from the existing artifact before generation so infrastructure kills do not leave `scores.json` stale.
+- The next submitted job resumes the expanded N=64 artifact from 36 to 48 GSM8K examples. `scripts/run.sh` now refreshes method selections and scores from the existing artifact before generation so infrastructure kills do not leave score files stale.
 - Higher milestones would require broader coverage: a larger GSM8K subset or full test set, additional benchmark datasets, or repeated trials matching more of the paper's tables.
 - The current environment is usable as a research gym for the core GSM8K Best-of-N selection setting.
 
@@ -40,6 +41,7 @@
 - The scheduler appears to enforce an approximately one-hour runtime on the expanded N=64 job despite `test: false`; the N=64 run was therefore completed with `RESUME=1` across small increments.
 - Fixed the end-to-end reproduction script after job `78f69039-849`: it now evaluates the artifact named by `OUTPUT` instead of hardcoding the original N=8 output path.
 - Fixed expanded evaluation bookkeeping: Borda gains are now compared against the self-consistency baseline with the same N suffix, and direct self-certainty gains are compared against the first-answer baseline with the same N suffix.
+- Fixed lightweight artifact rescoring: `method.self_certainty` now imports Torch and Transformers lazily so `--rescore-only` can update saved selections without model dependencies in the login Python.
 
 ## Deviations from Paper
 

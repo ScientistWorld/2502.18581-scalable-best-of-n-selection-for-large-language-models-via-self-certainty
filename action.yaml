@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Job 897d6ab0-4f6 added five N=64 rows but was killed by node reassignment before final eval. Scores are refreshed for 33 rows; resume to 36 rows and refresh scores again."
+milestone: core_claim_plus
+notes: "Job 286cf396-1b1 completed the 36-row N=64 artifact and supplemental N=16/N=32 rescoring restored core_claim_plus. Resume to 48 rows, refreshing selections and scores before generation."

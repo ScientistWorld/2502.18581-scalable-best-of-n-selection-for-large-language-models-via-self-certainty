@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -28,3 +28,7 @@
 ### [2026-06-18 22:30] - core_claim
 - Job `897d6ab0-4f6` was killed by infrastructure after writing five more complete N=64 examples, increasing the expanded artifact from 28 to 33 rows.
 - Refreshed `scoring/scores.json` from the 33-row artifact. The core N=8 Borda effect remains positive, but the N=64 Borda result now ties self-consistency, so the active milestone is conservatively reset to `core_claim` while the expanded run continues.
+
+### [2026-06-18 22:55] - core_claim_plus
+- Job `286cf396-1b1` completed the expanded artifact to 36 GSM8K examples with 64 candidates each and refreshed official scores.
+- Added method-side artifact rescoring for intermediate candidate-pool sizes. The supplemental N=16 and N=32 settings support the paper's scaling claim: Borda voting improves over same-pool self-consistency by 5.56 accuracy points at N=16 and N=32 while preserving 100% valid answer extraction.

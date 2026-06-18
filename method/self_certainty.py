@@ -13,10 +13,6 @@ import math
 from pathlib import Path
 from typing import Any
 
-import torch
-import torch.nn.functional as F
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
 from data.gsm8k import build_cot_prompt, extract_prediction, iter_gsm8k
 
 
@@ -43,6 +39,8 @@ def self_certainty_from_logits(logits: torch.Tensor, vocab_size: int) -> float:
 
     if logits.numel() == 0:
         return float("-inf")
+    import torch.nn.functional as F
+
     vocab_size = int(logits.shape[-1])
     log_probs = F.log_softmax(logits.float(), dim=-1)
     token_scores = -(log_probs.mean(dim=-1)) - math.log(vocab_size)
@@ -50,6 +48,8 @@ def self_certainty_from_logits(logits: torch.Tensor, vocab_size: int) -> float:
 
 
 def avg_logprob_from_logits(logits: torch.Tensor, generated_ids: torch.Tensor) -> float:
+    import torch.nn.functional as F
+
     token_logps = []
     for step_logits, token_id in zip(logits, generated_ids.tolist(), strict=True):
         log_probs = F.log_softmax(step_logits.float(), dim=-1)
@@ -148,8 +148,43 @@ def attach_selections(row: dict[str, Any], n_values: list[int], powers: list[flo
     row["selections"] = selections
 
 
-@torch.no_grad()
+def rescore_artifact(args: argparse.Namespace) -> None:
+    """Recompute selector outputs from an existing candidate artifact.
+
+    Generation is expensive, but once candidates contain predictions,
+    self-certainty, and average logprob, the paper's selection rules can be
+    re-applied for additional N values without loading the language model.
+    """
+
+    output_path = Path(args.output)
+    if not output_path.exists():
+        raise FileNotFoundError(f"Cannot rescore missing artifact: {output_path}")
+    rows = []
+    with output_path.open() as handle:
+        for line in handle:
+            if line.strip():
+                row = json.loads(line)
+                attach_selections(row, args.n_values, args.borda_powers)
+                rows.append(row)
+    if not rows:
+        raise ValueError(f"Cannot rescore empty artifact: {output_path}")
+    tmp_path = output_path.with_suffix(output_path.suffix + ".tmp")
+    with tmp_path.open("w") as handle:
+        for row in rows:
+            handle.write(json.dumps(row) + "\n")
+    tmp_path.replace(output_path)
+    print(
+        f"[self-certainty] Rescored {len(rows)} rows in {output_path} "
+        f"for N={args.n_values}",
+        flush=True,
+    )
+
+
 def run_generation(args: argparse.Namespace) -> None:
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    torch.set_grad_enabled(False)
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -266,8 +301,16 @@ def main() -> None:
     parser.add_argument("--n-values", type=int, nargs="+", default=[8])
     parser.add_argument("--borda-powers", type=float, nargs="+", default=[0.3, 0.7, 1.2])
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--rescore-only",
+        action="store_true",
+        help="Recompute selections in an existing artifact without generating.",
+    )
     args = parser.parse_args()
-    run_generation(args)
+    if args.rescore_only:
+        rescore_artifact(args)
+    else:
+        run_generation(args)
 
 
 if __name__ == "__main__":

@@ -76,12 +76,43 @@ def evaluate_artifact(path: str | Path) -> dict[str, Any]:
     return scores
 
 
+def filter_to_reference(scores: dict[str, Any], reference_path: str | Path) -> None:
+    """Drop scored methods that are not part of the official reference contract."""
+
+    path = Path(reference_path)
+    if not path.exists():
+        return
+    reference = json.loads(path.read_text())
+    for exp_name, exp_scores in scores.get("experiments", {}).items():
+        ref_results = (
+            reference.get("experiments", {})
+            .get(exp_name, {})
+            .get("results", {})
+        )
+        if not ref_results:
+            continue
+        results = exp_scores.get("results", {})
+        exp_scores["results"] = {
+            name: metrics
+            for name, metrics in results.items()
+            if name in ref_results
+        }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="outputs/self_certainty/gsm8k_qwen15b.jsonl")
     parser.add_argument("--output", default="scoring/scores.json")
+    parser.add_argument("--reference", default="scoring/reference.json")
+    parser.add_argument(
+        "--include-extra",
+        action="store_true",
+        help="Keep selections that are not listed in reference.json.",
+    )
     args = parser.parse_args()
     scores = evaluate_artifact(args.input)
+    if not args.include_extra:
+        filter_to_reference(scores, args.reference)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
