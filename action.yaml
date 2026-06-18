@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume the expanded GSM8K N=64 self-certainty artifact from 28 to 36 examples and refresh scoring/scores.json."
+notes: "Audit passed; restore core_claim_plus and resume the expanded GSM8K N=64 self-certainty artifact from 28 to 36 examples, then refresh scoring/scores.json."

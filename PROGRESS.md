@@ -2,6 +2,8 @@
 
 ## What Works
 
+- Continuation audit on 2026-06-18 confirmed the existing implementation is a real scaled reproduction, not a surrogate: it samples candidates, recomputes full next-token distributions, computes KL-to-uniform self-certainty, and applies confidence-ranked Borda voting.
+- `scripts/evaluate.sh` works standalone and reads saved artifacts without importing `method/`; `python validate.py --compare` passes.
 - Paper analysis is complete for the core claim: self-certainty scores generated responses from the model's full next-token distributions and combines ranks with answer voting.
 - Implemented a GSM8K Best-of-N pipeline in `method/self_certainty.py` that writes candidate generations, extracted answers, confidence scores, and selections.
 - Implemented `eval/evaluate_gsm8k.py`, which reads saved method artifacts and writes `scoring/scores.json` without importing from `method/`.
@@ -23,7 +25,7 @@
 
 ## Remaining
 
-- The next submitted job resumes the expanded N=64 artifact from 28 to 36 GSM8K examples and refreshes `scoring/scores.json`.
+- The next submitted job resumes the expanded N=64 artifact from 28 to 36 GSM8K examples and refreshes `scoring/scores.json`; the prior staged action had not produced a new job artifact at audit time.
 - Higher milestones would require broader coverage: a larger GSM8K subset or full test set, additional benchmark datasets, or repeated trials matching more of the paper's tables.
 - The current environment is usable as a research gym for the core GSM8K Best-of-N selection setting.
 

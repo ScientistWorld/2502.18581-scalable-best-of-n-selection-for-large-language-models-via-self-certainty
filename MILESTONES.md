@@ -19,3 +19,8 @@
 ### [2026-06-18 21:49] - core_claim_plus
 - Expanded the reproduction to an additional N=64 candidate-pool setting on a 28-question GSM8K subset.
 - The N=64 setting preserved the central effect: Borda voting outperformed same-pool self-consistency while holding the model, data, sampling, and evaluation fixed.
+
+### [2026-06-18 21:53] - core_claim_plus
+- Audited the reset workspace and restored `core_claim_plus`: the code implements the paper's actual full-distribution self-certainty and Borda voting algorithm, not a surrogate.
+- Verified standalone evaluation and `validate.py --compare`; current scores are computed from saved artifacts and remain plausible.
+- Resubmitting the staged expansion job to grow the N=64 GSM8K artifact from 28 to 36 examples.
