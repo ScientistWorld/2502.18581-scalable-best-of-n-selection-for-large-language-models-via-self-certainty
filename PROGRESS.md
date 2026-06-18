@@ -16,6 +16,7 @@
 - Job `e7cee83a-a37` completed the corrected full-logit method on 8 GSM8K examples. Borda `p=1.2` scored 12.5% accuracy versus 0.0% for self-consistency, with finite mean selected self-certainty. The run reached `method_runs`, but every selected output used the full 128-token cap, so the result is too truncated and too small to support the core claim.
 - Job `cd9ccc24-4d2` completed the corrected full-logit method on 64 GSM8K examples. Borda `p=0.3` scored 64.06% accuracy versus 62.5% for self-consistency, but all generated candidates hit the 384-token cap and several continued into unrelated prompt text after the answer, so the result is treated as diagnostic rather than final core-claim evidence.
 - Job `2cd99031-20d` completed the corrected full-logit method with Qwen chat-template prompts on 64 GSM8K examples. The core fixed-answer claim is reproduced: Borda `p=0.3` and `p=0.7` each scored 76.56% accuracy, versus 71.88% for self-consistency, 62.50% for perplexity selection, and 59.38% for first-answer selection. Direct self-certainty selection scored 64.06%, improving 4.69 points over first-answer. All selectors maintained 100% valid answer extraction.
+- Job `bcf36f25-c54` attempted the expanded N=64 candidate setting. The scheduler killed it after about 45 minutes with exit code `-9` / "Ray actor no longer exists", but it wrote 4 complete examples to `outputs/self_certainty/gsm8k_qwen15b_n64.jsonl`. The partial artifact has 64 candidates per completed example, finite self-certainty scores, and evaluates successfully. The next job resumes this artifact and narrows the expanded target to 16 examples so it can finish across a small number of one-hour scheduler windows.
 
 ## Remaining
 
@@ -29,6 +30,7 @@
 - The second job exposed a scoring bug. Fix applied: recompute full next-token logits on `prompt + sampled_output`, then compute self-certainty and average log-probability from those unfiltered logits.
 - The 64-question run exposed a prompt-formatting issue with Qwen2.5-Instruct. Fix applied: use the tokenizer's chat template when available before generation and scoring.
 - The successful run still has 119 of 512 candidates reaching the 384-token cap, but selected answers are extractable for every evaluated question and the same cap applies to all selectors.
+- The scheduler appears to enforce an approximately one-hour runtime on the expanded N=64 job despite `test: false`; the N=64 run is therefore being continued with `RESUME=1` and a smaller 16-example target.
 
 ## Deviations from Paper
 

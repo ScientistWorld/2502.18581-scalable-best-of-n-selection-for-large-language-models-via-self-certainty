@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Expanded GSM8K run: 64 questions with 64 sampled candidates each, full-logit self-certainty scoring, and N=8/N=64 selection evaluation for core_claim_plus."
+notes: "Resume expanded GSM8K N=64 run from 4 completed examples, targeting 16 examples total with full-logit self-certainty and N=8/N=64 evaluation."
