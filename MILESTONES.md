@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -24,3 +24,7 @@
 - Audited the reset workspace and restored `core_claim_plus`: the code implements the paper's actual full-distribution self-certainty and Borda voting algorithm, not a surrogate.
 - Verified standalone evaluation and `validate.py --compare`; current scores are computed from saved artifacts and remain plausible.
 - Resubmitting the staged expansion job to grow the N=64 GSM8K artifact from 28 to 36 examples.
+
+### [2026-06-18 22:30] - core_claim
+- Job `897d6ab0-4f6` was killed by infrastructure after writing five more complete N=64 examples, increasing the expanded artifact from 28 to 33 rows.
+- Refreshed `scoring/scores.json` from the 33-row artifact. The core N=8 Borda effect remains positive, but the N=64 Borda result now ties self-consistency, so the active milestone is conservatively reset to `core_claim` while the expanded run continues.

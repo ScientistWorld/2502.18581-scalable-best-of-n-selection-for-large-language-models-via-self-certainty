@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Audit passed; restore core_claim_plus and resume the expanded GSM8K N=64 self-certainty artifact from 28 to 36 examples, then refresh scoring/scores.json."
+milestone: core_claim
+notes: "Job 897d6ab0-4f6 added five N=64 rows but was killed by node reassignment before final eval. Scores are refreshed for 33 rows; resume to 36 rows and refresh scores again."

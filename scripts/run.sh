@@ -35,4 +35,9 @@ export N_VALUES="${N_VALUES:-8 64}"
 export BORDA_POWERS="${BORDA_POWERS:-0.3 0.7 1.2}"
 export OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b_n64.jsonl}"
 
+if [ -s "$OUTPUT" ]; then
+  echo "[run] Refreshing scores from existing artifact before resume: $OUTPUT"
+  bash scripts/evaluate.sh "$OUTPUT" scoring/scores.json
+fi
+
 bash scripts/reproduce.sh
