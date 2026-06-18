@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -14,5 +14,10 @@
 - Direct self-certainty selection also improved over first-answer selection, reaching 64.06% versus 59.38%.
 - Evaluation remained method-independent and passed `python validate.py --compare`.
 
+### [2026-06-18 20:37] - core_claim_plus
+- Completed an additional N=64 candidate-pool setting on 16 GSM8K examples by resuming the expanded artifact across scheduler windows.
+- `borda_p0p7_n64` reached 68.75% accuracy versus 62.50% for same-pool `self_consistency_n64`, while maintaining 100% valid answer extraction.
+- Fixed the scoring scripts so expanded-run metrics are written from the requested artifact and N-specific gains are compared against matching N-specific baselines.
+
 ## Stop Justification
-- Completed at milestone `core_claim`. Higher milestones would require broader datasets or larger sample budgets, but the reusable environment demonstrates the paper's central same-pool selection claim.
+- Current milestone is `core_claim_plus`. The next submitted job continues the N=64 artifact from 16 to 28 examples to make the expanded setting more stable.

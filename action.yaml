@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Resume expanded GSM8K N=64 run from 4 completed examples, targeting 16 examples total with full-logit self-certainty and N=8/N=64 evaluation."
+milestone: core_claim_plus
+notes: "Resume expanded GSM8K N=64 run from 16 completed examples, targeting 28 examples total after fixing artifact-specific scoring and N-matched gain metrics."

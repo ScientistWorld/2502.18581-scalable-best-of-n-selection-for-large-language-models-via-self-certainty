@@ -27,7 +27,7 @@ print(f"[run] model_path_exists={os.path.exists('/home/user/data/downloads/Qwen2
 print(f"[run] gsm8k_path_exists={os.path.exists('/home/user/data/downloads/gsm8k/test.jsonl')}")
 PY
 
-export LIMIT="${LIMIT:-16}"
+export LIMIT="${LIMIT:-28}"
 export SAMPLES="${SAMPLES:-64}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}"
 export RESUME="${RESUME:-1}"

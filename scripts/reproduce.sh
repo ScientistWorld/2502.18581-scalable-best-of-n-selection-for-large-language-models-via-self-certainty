@@ -19,6 +19,8 @@ set -u
 
 cd /home/user
 
-LIMIT="${LIMIT:-64}" SAMPLES="${SAMPLES:-8}" MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}" RESUME="${RESUME:-0}" bash scripts/method.sh
-bash scripts/baseline.sh
-bash scripts/evaluate.sh outputs/self_certainty/gsm8k_qwen15b.jsonl scoring/scores.json
+OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
+
+LIMIT="${LIMIT:-64}" SAMPLES="${SAMPLES:-8}" MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}" RESUME="${RESUME:-0}" OUTPUT="$OUTPUT" bash scripts/method.sh
+bash scripts/baseline.sh "$OUTPUT"
+bash scripts/evaluate.sh "$OUTPUT" scoring/scores.json
