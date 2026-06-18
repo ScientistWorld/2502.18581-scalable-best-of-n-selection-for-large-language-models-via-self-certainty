@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Resume expanded GSM8K N=64 run from 27 completed examples, targeting the one remaining example needed for the 28-example checkpoint."
+notes: "Completed core N=8 reproduction plus expanded N=64 GSM8K checkpoint with artifact-derived scores and passing validation."

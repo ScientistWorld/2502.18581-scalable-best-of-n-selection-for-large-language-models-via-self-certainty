@@ -19,10 +19,11 @@
 - Job `bcf36f25-c54` attempted the expanded N=64 candidate setting. The scheduler killed it after about 45 minutes with exit code `-9` / "Ray actor no longer exists", but it wrote 4 complete examples to `outputs/self_certainty/gsm8k_qwen15b_n64.jsonl`. The partial artifact has 64 candidates per completed example, finite self-certainty scores, and evaluates successfully. The next job resumes this artifact and narrows the expanded target to 16 examples so it can finish across a small number of one-hour scheduler windows.
 - Job `78f69039-849` resumed the expanded artifact and completed 16 GSM8K examples with 64 candidates each. On this small expanded setting, `borda_p0p7_n64` scored 68.75% accuracy versus 62.50% for same-pool `self_consistency_n64`, 56.25% for perplexity selection, and 56.25% for first-answer selection, with 100% valid answer extraction. This supports `core_claim_plus` because the paper's selection computation now works at an additional candidate-pool size beyond the N=8 core run.
 - Job `f2cdac27-15c` resumed the expanded artifact from 16 rows and completed 11 additional examples before the one-hour scheduler timeout killed it during the final requested example. The 27-row artifact evaluates cleanly: `borda_p0p7_n64` scored 70.37% accuracy versus 66.67% for same-pool `self_consistency_n64`, 51.85% for perplexity selection, and 59.26% for first-answer selection, with 100% valid answer extraction.
+- Job `e8ef6da8-40f` resumed the expanded artifact and completed the one remaining example for a 28-row N=64 checkpoint. Final expanded scores: `borda_p0p7_n64` reached 71.43% accuracy versus 67.86% for same-pool `self_consistency_n64`, 50.00% for perplexity selection, and 57.14% for first-answer selection. The N=8 view of the same artifact also favors Borda voting: `borda_p0p7_n8` reached 71.43% versus 64.29% for `self_consistency_n8`. All reported selectors maintained 100% valid answer extraction.
 
 ## Remaining
 
-- Higher milestones would require broader coverage: a larger GSM8K subset or full test set, N=64 sampling as in additional paper settings, and more benchmark datasets.
+- Higher milestones would require broader coverage: a larger GSM8K subset or full test set, additional benchmark datasets, or repeated trials matching more of the paper's tables.
 - The current environment is usable as a research gym for the core GSM8K Best-of-N selection setting.
 
 ## Issues
@@ -32,7 +33,7 @@
 - The second job exposed a scoring bug. Fix applied: recompute full next-token logits on `prompt + sampled_output`, then compute self-certainty and average log-probability from those unfiltered logits.
 - The 64-question run exposed a prompt-formatting issue with Qwen2.5-Instruct. Fix applied: use the tokenizer's chat template when available before generation and scoring.
 - The successful run still has 119 of 512 candidates reaching the 384-token cap, but selected answers are extractable for every evaluated question and the same cap applies to all selectors.
-- The scheduler appears to enforce an approximately one-hour runtime on the expanded N=64 job despite `test: false`; the N=64 run is therefore being continued with `RESUME=1` in small increments. The next run needs only one more example to reach the current 28-row target.
+- The scheduler appears to enforce an approximately one-hour runtime on the expanded N=64 job despite `test: false`; the N=64 run was therefore completed with `RESUME=1` across small increments.
 - Fixed the end-to-end reproduction script after job `78f69039-849`: it now evaluates the artifact named by `OUTPUT` instead of hardcoding the original N=8 output path.
 - Fixed expanded evaluation bookkeeping: Borda gains are now compared against the self-consistency baseline with the same N suffix, and direct self-certainty gains are compared against the first-answer baseline with the same N suffix.
 

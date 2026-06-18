@@ -24,5 +24,10 @@
 - The updated 27-row scores still support the expanded setting: `borda_p0p7_n64` reached 70.37% accuracy versus 66.67% for same-pool `self_consistency_n64`, with 100% valid answer extraction.
 - The next submission resumes the same artifact and targets the one missing example needed for the 28-row expanded checkpoint.
 
+### [2026-06-18 22:05] - core_claim_plus
+- Completed the 28-row N=64 expanded checkpoint.
+- `borda_p0p7_n64` reached 71.43% accuracy versus 67.86% for same-pool `self_consistency_n64`, 50.00% for perplexity selection, and 57.14% for first-answer selection.
+- `python validate.py --compare` passed with method-independent evaluation and artifact-derived scores.
+
 ## Stop Justification
-- Current milestone is `core_claim_plus`. The next submitted job continues the N=64 artifact from 27 to 28 examples to finish the current expanded checkpoint.
+- Completed at milestone `core_claim_plus`. The environment now demonstrates the paper's core fixed-answer Best-of-N claim at N=8 and an additional N=64 candidate-pool setting; higher milestones would require more datasets or broader table coverage rather than fixing a remaining environment issue.
