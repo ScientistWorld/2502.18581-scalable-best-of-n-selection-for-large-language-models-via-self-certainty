@@ -32,3 +32,7 @@
 ### [2026-06-18 22:55] - core_claim_plus
 - Job `286cf396-1b1` completed the expanded artifact to 36 GSM8K examples with 64 candidates each and refreshed official scores.
 - Added method-side artifact rescoring for intermediate candidate-pool sizes. The supplemental N=16 and N=32 settings support the paper's scaling claim: Borda voting improves over same-pool self-consistency by 5.56 accuracy points at N=16 and N=32 while preserving 100% valid answer extraction.
+
+### [2026-06-18 23:18] - core_claim_plus
+- Job `0a83a412-54a` was killed by infrastructure after writing nine additional complete examples, increasing the expanded artifact from 36 to 45 rows.
+- Refreshed official and supplemental scores from the 45-row artifact. The official N=64 comparison now supports the expanded claim directly: Borda p=0.7 reaches 75.56% accuracy versus 73.33% for same-pool self-consistency, with 100% valid answer extraction.
