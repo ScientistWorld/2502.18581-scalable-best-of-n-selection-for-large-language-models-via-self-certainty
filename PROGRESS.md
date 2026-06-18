@@ -23,6 +23,7 @@
 
 ## Remaining
 
+- The next submitted job resumes the expanded N=64 artifact from 28 to 36 GSM8K examples and refreshes `scoring/scores.json`.
 - Higher milestones would require broader coverage: a larger GSM8K subset or full test set, additional benchmark datasets, or repeated trials matching more of the paper's tables.
 - The current environment is usable as a research gym for the core GSM8K Best-of-N selection setting.
 
