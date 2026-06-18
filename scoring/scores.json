@@ -3,95 +3,95 @@
     "gsm8k_qwen15b_best_of_n": {
       "results": {
         "borda_p0p3_n64": {
-          "accuracy": 66.66666666666666,
+          "accuracy": 67.85714285714286,
           "accuracy_gain_vs_self_consistency": 0.0,
-          "mean_selected_self_certainty": 18.17779618722421,
-          "mean_selected_tokens": 284.0,
+          "mean_selected_self_certainty": 18.218503883906774,
+          "mean_selected_tokens": 283.0357142857143,
           "valid_answer_rate": 100.0
         },
         "borda_p0p3_n8": {
-          "accuracy": 70.37037037037037,
-          "accuracy_gain_vs_self_consistency": 3.7037037037037095,
-          "mean_selected_self_certainty": 18.256218521683305,
-          "mean_selected_tokens": 285.51851851851853,
+          "accuracy": 67.85714285714286,
+          "accuracy_gain_vs_self_consistency": 3.5714285714285694,
+          "mean_selected_self_certainty": 18.306694848196848,
+          "mean_selected_tokens": 287.92857142857144,
           "valid_answer_rate": 100.0
         },
         "borda_p0p7_n64": {
-          "accuracy": 70.37037037037037,
-          "accuracy_gain_vs_self_consistency": 3.7037037037037095,
-          "mean_selected_self_certainty": 18.184211519029404,
-          "mean_selected_tokens": 286.77777777777777,
+          "accuracy": 71.42857142857143,
+          "accuracy_gain_vs_self_consistency": 3.5714285714285694,
+          "mean_selected_self_certainty": 18.224690096718923,
+          "mean_selected_tokens": 285.7142857142857,
           "valid_answer_rate": 100.0
         },
         "borda_p0p7_n8": {
-          "accuracy": 74.07407407407408,
-          "accuracy_gain_vs_self_consistency": 7.407407407407419,
-          "mean_selected_self_certainty": 18.287553151448567,
-          "mean_selected_tokens": 289.9259259259259,
+          "accuracy": 71.42857142857143,
+          "accuracy_gain_vs_self_consistency": 7.142857142857139,
+          "mean_selected_self_certainty": 18.33691038404192,
+          "mean_selected_tokens": 292.17857142857144,
           "valid_answer_rate": 100.0
         },
         "borda_p1p2_n64": {
-          "accuracy": 66.66666666666666,
+          "accuracy": 67.85714285714286,
           "accuracy_gain_vs_self_consistency": 0.0,
-          "mean_selected_self_certainty": 18.222290250990127,
-          "mean_selected_tokens": 286.77777777777777,
+          "mean_selected_self_certainty": 18.26140887396676,
+          "mean_selected_tokens": 285.7142857142857,
           "valid_answer_rate": 100.0
         },
         "borda_p1p2_n8": {
-          "accuracy": 66.66666666666666,
+          "accuracy": 64.28571428571429,
           "accuracy_gain_vs_self_consistency": 0.0,
-          "mean_selected_self_certainty": 18.38057948924877,
-          "mean_selected_tokens": 294.962962962963,
+          "mean_selected_self_certainty": 18.426614352634974,
+          "mean_selected_tokens": 297.0357142857143,
           "valid_answer_rate": 100.0
         },
         "first_answer_n64": {
-          "accuracy": 59.25925925925925,
-          "mean_selected_self_certainty": 17.938601246586554,
-          "mean_selected_tokens": 286.6296296296296,
+          "accuracy": 57.14285714285714,
+          "mean_selected_self_certainty": 18.0024368422372,
+          "mean_selected_tokens": 286.5357142857143,
           "valid_answer_rate": 100.0
         },
         "first_answer_n8": {
-          "accuracy": 59.25925925925925,
-          "mean_selected_self_certainty": 17.938601246586554,
-          "mean_selected_tokens": 286.6296296296296,
+          "accuracy": 57.14285714285714,
+          "mean_selected_self_certainty": 18.0024368422372,
+          "mean_selected_tokens": 286.5357142857143,
           "valid_answer_rate": 100.0
         },
         "perplexity_n64": {
-          "accuracy": 51.85185185185185,
-          "mean_selected_self_certainty": 19.378357922589338,
-          "mean_selected_tokens": 327.6296296296296,
+          "accuracy": 50.0,
+          "mean_selected_self_certainty": 19.429537977491105,
+          "mean_selected_tokens": 327.35714285714283,
           "valid_answer_rate": 100.0
         },
         "perplexity_n8": {
-          "accuracy": 55.55555555555556,
-          "mean_selected_self_certainty": 18.668277104695637,
-          "mean_selected_tokens": 305.4074074074074,
+          "accuracy": 53.57142857142857,
+          "mean_selected_self_certainty": 18.718823637281144,
+          "mean_selected_tokens": 307.17857142857144,
           "valid_answer_rate": 100.0
         },
         "self_certainty_n64": {
-          "accuracy": 51.85185185185185,
-          "accuracy_gain_vs_first_answer": -7.407407407407405,
-          "mean_selected_self_certainty": 19.75135753772877,
-          "mean_selected_tokens": 333.037037037037,
+          "accuracy": 50.0,
+          "accuracy_gain_vs_first_answer": -7.142857142857139,
+          "mean_selected_self_certainty": 19.78921617780413,
+          "mean_selected_tokens": 332.57142857142856,
           "valid_answer_rate": 100.0
         },
         "self_certainty_n8": {
-          "accuracy": 55.55555555555556,
-          "accuracy_gain_vs_first_answer": -3.7037037037036953,
-          "mean_selected_self_certainty": 18.99038314819336,
-          "mean_selected_tokens": 328.9259259259259,
+          "accuracy": 53.57142857142857,
+          "accuracy_gain_vs_first_answer": -3.5714285714285694,
+          "mean_selected_self_certainty": 19.029425893511092,
+          "mean_selected_tokens": 329.85714285714283,
           "valid_answer_rate": 100.0
         },
         "self_consistency_n64": {
-          "accuracy": 66.66666666666666,
-          "mean_selected_self_certainty": 18.17779618722421,
-          "mean_selected_tokens": 284.0,
+          "accuracy": 67.85714285714286,
+          "mean_selected_self_certainty": 18.218503883906774,
+          "mean_selected_tokens": 283.0357142857143,
           "valid_answer_rate": 100.0
         },
         "self_consistency_n8": {
-          "accuracy": 66.66666666666666,
-          "mean_selected_self_certainty": 18.13164640355993,
-          "mean_selected_tokens": 285.55555555555554,
+          "accuracy": 64.28571428571429,
+          "mean_selected_self_certainty": 18.186571734292166,
+          "mean_selected_tokens": 287.9642857142857,
           "valid_answer_rate": 100.0
         }
       }
