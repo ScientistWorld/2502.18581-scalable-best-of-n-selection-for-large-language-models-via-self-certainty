@@ -1,7 +1,7 @@
 # Evaluation Targets
 
 ## Primary: gsm8k_qwen15b_best_of_n
-Tests whether a selector can choose better answers from a fixed pool of sampled GSM8K reasoning responses.
+Tests whether a selector can choose better answers from a fixed pool of sampled GSM8K reasoning responses at N=8 and, when available, N=64.
 - **Metric**: `accuracy` (higher is better)
 - **Run**: `bash scripts/evaluate.sh outputs/self_certainty/gsm8k_qwen15b.jsonl`
 

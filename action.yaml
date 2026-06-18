@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim
-notes: "Reproduced the core Self-Certainty claim on a 64-question GSM8K Best-of-N setting. Borda voting with self-certainty beat same-pool self-consistency, validation passes, and the environment is packaged."
+notes: "Expanded GSM8K run: 64 questions with 64 sampled candidates each, full-logit self-certainty scoring, and N=8/N=64 selection evaluation for core_claim_plus."

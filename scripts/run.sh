@@ -28,8 +28,11 @@ print(f"[run] gsm8k_path_exists={os.path.exists('/home/user/data/downloads/gsm8k
 PY
 
 export LIMIT="${LIMIT:-64}"
-export SAMPLES="${SAMPLES:-8}"
+export SAMPLES="${SAMPLES:-64}"
 export MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-384}"
 export RESUME="${RESUME:-0}"
+export N_VALUES="${N_VALUES:-8 64}"
+export BORDA_POWERS="${BORDA_POWERS:-0.3 0.7 1.2}"
+export OUTPUT="${OUTPUT:-outputs/self_certainty/gsm8k_qwen15b_n64.jsonl}"
 
 bash scripts/reproduce.sh

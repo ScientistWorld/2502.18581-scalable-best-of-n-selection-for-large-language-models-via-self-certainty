@@ -35,29 +35,57 @@
           "type": "baseline",
           "accuracy": 82.08
         },
+        "first_answer_n64": {
+          "type": "baseline",
+          "accuracy": 82.08
+        },
         "perplexity_n8": {
           "type": "baseline",
           "accuracy": 87.01
+        },
+        "perplexity_n64": {
+          "type": "baseline",
+          "accuracy": 87.81
         },
         "self_consistency_n8": {
           "type": "baseline",
           "accuracy": 89.42
         },
+        "self_consistency_n64": {
+          "type": "baseline",
+          "accuracy": 90.99
+        },
         "self_certainty_n8": {
           "type": "proposed",
           "accuracy": 87.32
+        },
+        "self_certainty_n64": {
+          "type": "proposed",
+          "accuracy": 88.9
         },
         "borda_p0p3_n8": {
           "type": "proposed",
           "accuracy": 89.57
         },
+        "borda_p0p3_n64": {
+          "type": "proposed",
+          "accuracy": 91.07
+        },
         "borda_p0p7_n8": {
           "type": "proposed",
           "accuracy": 89.51
         },
+        "borda_p0p7_n64": {
+          "type": "proposed",
+          "accuracy": 91.04
+        },
         "borda_p1p2_n8": {
           "type": "proposed",
           "accuracy": 89.51
+        },
+        "borda_p1p2_n64": {
+          "type": "proposed",
+          "accuracy": 90.95
         }
       }
     }
