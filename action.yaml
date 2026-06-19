@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Packaged core-plus reproduction: fixed evaluator diagnostics and Borda selected-index metadata, refreshed scores, and validate.py --compare passes."
+notes: "Final verification passed: method-agnostic docs cleaned, URLs checked, standalone evaluation and validate.py --compare pass."

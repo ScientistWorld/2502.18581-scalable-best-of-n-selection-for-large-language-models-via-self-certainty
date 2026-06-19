@@ -9,8 +9,8 @@
 
 ## Baselines and Targets
 
-The paper reports GSM8K `N=8` accuracy for first valid answer, perplexity-based selection, self-consistency, direct confidence selection, and confidence-weighted voting. These values are recorded in `scoring/reference.json`.
+The paper reports GSM8K Best-of-N accuracy for several same-pool selection strategies at multiple sample budgets. These values are recorded in `scoring/reference.json`.
 
 ## Evaluation Protocol
 
-Use the GSM8K test split. Generate a fixed pool of `N=8` sampled chain-of-thought responses per question with temperature `0.6` and top-p `0.9`, then evaluate all selectors on that same pool. The evaluator reads saved candidate artifacts and selected outputs; it must not regenerate model responses or import code from `method/`.
+Use the GSM8K test split. Generate a fixed pool of sampled chain-of-thought responses per question with temperature `0.6` and top-p `0.9`, then evaluate all selectors on the same pool and sample-budget suffix. The evaluator reads saved candidate artifacts and selected outputs; it must not regenerate model responses or import code from `method/`.
