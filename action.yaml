@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final CPU rerun after filtering split scores to reference methods and zero-weighting saturated diagnostics."
+notes: "Salted GSM8K artifact split; 14 methods x 7 metrics in each split, 70 active metric values per split; train/test non-identical with Borda-p0.7 n64 accuracy 75.0/82.14 and self-certainty n64 57.14/53.57. Saturated validity diagnostics retained but zero-weighted."
