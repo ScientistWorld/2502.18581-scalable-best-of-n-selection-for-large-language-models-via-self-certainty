@@ -14,7 +14,7 @@
 - Fixed a second artifact-spoofing hole: accuracy is now scored from the candidate selected by `selection["index"]`, not from a free-form `selection["prediction"]` field. Invalid or missing selections count as failures instead of being skipped.
 - Added `selection_candidate_match_rate` to penalize artifacts whose declared selected answer does not match the indexed candidate.
 - Added `disagreement_accuracy`, which measures accuracy only on rows where the candidate pool has competing answer clusters. This makes simple majority/format shortcuts more visible.
-- Removed `mean_selected_self_certainty` from the split outputs and from the scoring schema because it is unbounded and easy to game by editing artifact values.
+- Removed `mean_selected_self_certainty` from the split outputs because it is unbounded and easy to game by editing artifact values. It remains in `scoring/reference.json` with coefficient `0.0` only so the legacy full `scoring/scores.json` continues to validate.
 - Added required `description` fields to every active metric in `scoring/reference.json`.
 - Changed the split design from a predictable 50/50 complement to a 45% visible train slice plus a separately salted 45% held-out test slice from the non-train rows, leaving a small buffer so test is not simply "not train."
 - Made relative-gain metrics compute for every selector with the same `n` when the corresponding first-answer or self-consistency baseline exists.

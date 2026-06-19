@@ -25,6 +25,11 @@
           "coefficient": 0.35,
           "description": "Accuracy on examples where the candidate pool contains competing answer clusters rather than an obvious majority."
         },
+        "mean_selected_self_certainty": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Legacy diagnostic emitted by the full evaluator; retained for schema compatibility but excluded from scoring because artifact values are unbounded."
+        },
         "mean_selected_tokens": {
           "higher_is_better": false,
           "coefficient": -0.02,
