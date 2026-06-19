@@ -56,3 +56,7 @@
 - Tightened the reusable evaluator: `scripts/evaluate.sh` now emits the declared constraint and ablation diagnostics, including independent label lookup, selected-candidate consistency, disagreement-case accuracy, and selected-token length.
 - Fixed Borda selection metadata so the stored selected index points to the highest-ranked candidate for the winning answer cluster, while preserving the paper's vote aggregation and selected answer.
 - Refreshed official, split, and supplemental scores from the saved 64-example artifact; `python validate.py --compare` passes with import separation and artifact-based evaluation checks.
+
+### [2026-06-19 03:37] - core_claim_plus
+- Re-verified the final package state in a fresh turn: standalone artifact evaluation and `python validate.py --compare` both pass.
+- Confirmed the split evaluation outputs are present. The held-out slice preserves the main effect: Borda voting improves over same-pool self-consistency at N=8 and N=64.
