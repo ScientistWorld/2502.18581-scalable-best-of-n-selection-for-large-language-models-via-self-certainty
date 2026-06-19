@@ -10,5 +10,10 @@ mkdir -p scoring
 
 INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
 OUTPUT="${2:-scoring/scores_train.json}"
+DATA="${3:-data/downloads/gsm8k/test.jsonl}"
 
-python -m eval.train.evaluate_gsm8k_split --input "$INPUT" --output "$OUTPUT" --include-extra
+python -m eval.train.evaluate_gsm8k_split \
+  --input "$INPUT" \
+  --output "$OUTPUT" \
+  --data "$DATA" \
+  --include-extra

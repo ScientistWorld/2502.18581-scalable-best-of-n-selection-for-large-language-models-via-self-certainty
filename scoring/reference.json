@@ -7,27 +7,38 @@
       "metrics": {
         "accuracy": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Percent of selected GSM8K answers that match the independently loaded gold answer."
         },
         "valid_answer_rate": {
           "higher_is_better": true,
-          "coefficient": 0.1
+          "coefficient": 0.1,
+          "description": "Percent of selections whose selected candidate has an extractable numeric answer."
         },
-        "mean_selected_self_certainty": {
+        "selection_candidate_match_rate": {
           "higher_is_better": true,
-          "coefficient": 0.05
+          "coefficient": 0.2,
+          "description": "Checks that each emitted selection prediction matches the candidate chosen by its index, discouraging answer spoofing in artifacts."
+        },
+        "disagreement_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Accuracy on examples where the candidate pool contains competing answer clusters rather than an obvious majority."
         },
         "mean_selected_tokens": {
           "higher_is_better": false,
-          "coefficient": -0.02
+          "coefficient": -0.02,
+          "description": "Average token count of the selected candidate, retained as a weak verbosity constraint."
         },
         "accuracy_gain_vs_self_consistency": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.5,
+          "description": "Accuracy gain over answer-frequency voting using the same candidate pool and N value."
         },
         "accuracy_gain_vs_first_answer": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 0.3,
+          "description": "Accuracy gain over taking the first valid sampled answer using the same candidate pool and N value."
         }
       },
       "results": {

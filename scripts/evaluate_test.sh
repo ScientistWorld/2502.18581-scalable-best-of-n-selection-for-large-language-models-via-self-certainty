@@ -10,6 +10,16 @@ mkdir -p scoring
 
 INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
 OUTPUT="${2:-scoring/scores_test.json}"
-METHODS_FROM="${3:-scoring/scores_train.json}"
+if [ "${3:-}" != "" ] && [ "${4:-}" = "" ] && [[ "${3}" == *.json ]]; then
+  DATA="data/downloads/gsm8k/test.jsonl"
+  METHODS_FROM="${3}"
+else
+  DATA="${3:-data/downloads/gsm8k/test.jsonl}"
+  METHODS_FROM="${4:-scoring/scores_train.json}"
+fi
 
-python -m eval.test.evaluate_gsm8k_split --input "$INPUT" --output "$OUTPUT" --methods-from "$METHODS_FROM"
+python -m eval.test.evaluate_gsm8k_split \
+  --input "$INPUT" \
+  --output "$OUTPUT" \
+  --data "$DATA" \
+  --methods-from "$METHODS_FROM"
