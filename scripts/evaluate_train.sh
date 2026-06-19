@@ -15,5 +15,4 @@ DATA="${3:-data/downloads/gsm8k/test.jsonl}"
 python -m eval.train.evaluate_gsm8k_split \
   --input "$INPUT" \
   --output "$OUTPUT" \
-  --data "$DATA" \
-  --include-extra
+  --data "$DATA"

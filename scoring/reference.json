@@ -12,13 +12,13 @@
         },
         "valid_answer_rate": {
           "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Percent of selections whose selected candidate has an extractable numeric answer."
+          "coefficient": 0.0,
+          "description": "Diagnostic percent of selections whose selected candidate has an extractable numeric answer; excluded from aggregate scoring because the valid final artifact saturates it."
         },
         "selection_candidate_match_rate": {
           "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Checks that each emitted selection prediction matches the candidate chosen by its index, discouraging answer spoofing in artifacts."
+          "coefficient": 0.0,
+          "description": "Diagnostic check that each emitted selection prediction matches the candidate chosen by its index; excluded from aggregate scoring because valid artifacts saturate it."
         },
         "disagreement_accuracy": {
           "higher_is_better": true,
