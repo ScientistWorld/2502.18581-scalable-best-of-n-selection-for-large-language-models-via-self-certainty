@@ -60,3 +60,7 @@
 ### [2026-06-19 03:37] - core_claim_plus
 - Re-verified the final package state in a fresh turn: standalone artifact evaluation and `python validate.py --compare` both pass.
 - Confirmed the split evaluation outputs are present. The held-out slice preserves the main effect: Borda voting improves over same-pool self-consistency at N=8 and N=64.
+
+### [2026-06-19 03:40] - core_claim_plus
+- Completed final verification for gym readiness.
+- Confirmed URL health, download portability, method/eval separation, train/test artifact consistency, scoring coefficients, and method-agnostic documentation.
