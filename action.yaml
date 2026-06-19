@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Audited download paths and public fetch endpoints; no packaging path changes were needed."
+notes: "Packaged core-plus reproduction: fixed evaluator diagnostics and Borda selected-index metadata, refreshed scores, and validate.py --compare passes."

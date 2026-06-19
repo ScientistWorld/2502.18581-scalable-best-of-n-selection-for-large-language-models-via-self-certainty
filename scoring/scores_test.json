@@ -7,7 +7,7 @@
           "accuracy_gain_vs_first_answer": 25.0,
           "accuracy_gain_vs_self_consistency": 0.0,
           "disagreement_accuracy": 57.14285714285714,
-          "mean_selected_tokens": 277.42857142857144,
+          "mean_selected_tokens": 300.07142857142856,
           "selection_candidate_match_rate": 100.0,
           "valid_answer_rate": 100.0
         },
@@ -16,7 +16,7 @@
           "accuracy_gain_vs_first_answer": 14.285714285714292,
           "accuracy_gain_vs_self_consistency": 3.5714285714285694,
           "disagreement_accuracy": 36.36363636363637,
-          "mean_selected_tokens": 284.17857142857144,
+          "mean_selected_tokens": 289.07142857142856,
           "selection_candidate_match_rate": 100.0,
           "valid_answer_rate": 100.0
         },
@@ -25,7 +25,7 @@
           "accuracy_gain_vs_first_answer": 28.57142857142857,
           "accuracy_gain_vs_self_consistency": 3.5714285714285694,
           "disagreement_accuracy": 64.28571428571429,
-          "mean_selected_tokens": 279.89285714285717,
+          "mean_selected_tokens": 304.64285714285717,
           "selection_candidate_match_rate": 100.0,
           "valid_answer_rate": 100.0
         },
@@ -34,7 +34,7 @@
           "accuracy_gain_vs_first_answer": 17.85714285714286,
           "accuracy_gain_vs_self_consistency": 7.142857142857139,
           "disagreement_accuracy": 45.45454545454545,
-          "mean_selected_tokens": 288.42857142857144,
+          "mean_selected_tokens": 293.32142857142856,
           "selection_candidate_match_rate": 100.0,
           "valid_answer_rate": 100.0
         },
@@ -43,7 +43,7 @@
           "accuracy_gain_vs_first_answer": 25.0,
           "accuracy_gain_vs_self_consistency": 0.0,
           "disagreement_accuracy": 57.14285714285714,
-          "mean_selected_tokens": 279.89285714285717,
+          "mean_selected_tokens": 305.35714285714283,
           "selection_candidate_match_rate": 100.0,
           "valid_answer_rate": 100.0
         },
@@ -52,7 +52,7 @@
           "accuracy_gain_vs_first_answer": 14.285714285714292,
           "accuracy_gain_vs_self_consistency": 3.5714285714285694,
           "disagreement_accuracy": 36.36363636363637,
-          "mean_selected_tokens": 291.0357142857143,
+          "mean_selected_tokens": 298.60714285714283,
           "selection_candidate_match_rate": 100.0,
           "valid_answer_rate": 100.0
         },

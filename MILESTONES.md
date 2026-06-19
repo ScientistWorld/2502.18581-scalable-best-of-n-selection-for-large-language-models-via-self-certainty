@@ -51,3 +51,8 @@
 - Job `fa1f1fbe-53e` completed successfully, finishing the expanded N=64 artifact at 64 GSM8K examples.
 - Final official scores support the core-plus result: Borda p=0.7 reaches 79.69% accuracy at N=64 versus 78.12% for same-pool self-consistency, and Borda p=0.3 reaches 76.56% at N=8 versus 71.88% for same-pool self-consistency. All official selectors maintain 100% valid answer extraction.
 - Final supplemental scores also show positive Borda gains at N=16 and N=32, so the completed artifact demonstrates the paper's fixed-answer selection computation across multiple candidate-pool sizes.
+
+### [2026-06-19 03:31] - core_claim_plus
+- Tightened the reusable evaluator: `scripts/evaluate.sh` now emits the declared constraint and ablation diagnostics, including independent label lookup, selected-candidate consistency, disagreement-case accuracy, and selected-token length.
+- Fixed Borda selection metadata so the stored selected index points to the highest-ranked candidate for the winning answer cluster, while preserving the paper's vote aggregation and selected answer.
+- Refreshed official, split, and supplemental scores from the saved 64-example artifact; `python validate.py --compare` passes with import separation and artifact-based evaluation checks.

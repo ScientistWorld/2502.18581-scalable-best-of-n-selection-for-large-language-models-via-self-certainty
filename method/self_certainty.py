@@ -119,17 +119,25 @@ def select_borda(candidates: list[dict[str, Any]], n: int, power: float) -> dict
         for rank, idx in enumerate(ranked_indices)
     }
     votes: dict[str, float] = {}
-    first_index: dict[str, int] = {}
+    representative_index: dict[str, int] = {}
     for idx, candidate in enumerate(valid):
         answer = candidate.get("prediction")
         if answer is None:
             continue
         votes[answer] = votes.get(answer, 0.0) + rank_vote[idx]
-        first_index.setdefault(answer, idx)
+        if (
+            answer not in representative_index
+            or rank_vote[idx] > rank_vote[representative_index[answer]]
+        ):
+            representative_index[answer] = idx
     if not votes:
         return {"index": 0, "prediction": None, "score": None}
-    answer = max(votes, key=lambda key: (votes[key], -first_index[key]))
-    return {"index": first_index[answer], "prediction": answer, "score": votes[answer]}
+    answer = max(votes, key=lambda key: (votes[key], -representative_index[key]))
+    return {
+        "index": representative_index[answer],
+        "prediction": answer,
+        "score": votes[answer],
+    }
 
 
 def attach_selections(row: dict[str, Any], n_values: list[int], powers: list[float]) -> None:
