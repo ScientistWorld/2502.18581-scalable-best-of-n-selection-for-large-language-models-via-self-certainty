@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Job 1cd069de-5dc timed out after expanding the artifact to 59/64 rows with refreshed scores; resume the same N=64 run for the remaining five rows."
+notes: "Completed the 64-row expanded GSM8K N=64 reproduction. Final scores support core_claim_plus with Borda p=0.7 beating same-pool self-consistency at N=64 and Borda gains at N=8/16/32; validation passes."

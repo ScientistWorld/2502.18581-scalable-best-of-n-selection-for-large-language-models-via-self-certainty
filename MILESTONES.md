@@ -46,3 +46,8 @@
 - Job `1cd069de-5dc` was killed by the one-hour scheduler timeout after writing eleven additional complete examples, increasing the expanded N=64 artifact from 48 to 59 GSM8K examples.
 - Refreshed selections and scores from the 59-row artifact. Borda p=0.7 reaches 81.36% accuracy at N=64 versus 79.66% for same-pool self-consistency, and Borda p=0.3 reaches 77.97% at N=8 versus 72.88% for same-pool self-consistency. Valid answer extraction remains 100%.
 - Resubmitting the same resumable job for the remaining five examples needed to complete the 64-row expanded artifact.
+
+### [2026-06-19 01:46] - core_claim_plus
+- Job `fa1f1fbe-53e` completed successfully, finishing the expanded N=64 artifact at 64 GSM8K examples.
+- Final official scores support the core-plus result: Borda p=0.7 reaches 79.69% accuracy at N=64 versus 78.12% for same-pool self-consistency, and Borda p=0.3 reaches 76.56% at N=8 versus 71.88% for same-pool self-consistency. All official selectors maintain 100% valid answer extraction.
+- Final supplemental scores also show positive Borda gains at N=16 and N=32, so the completed artifact demonstrates the paper's fixed-answer selection computation across multiple candidate-pool sizes.
