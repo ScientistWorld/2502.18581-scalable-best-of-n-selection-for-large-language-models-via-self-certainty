@@ -36,3 +36,8 @@
 ### [2026-06-18 23:18] - core_claim_plus
 - Job `0a83a412-54a` was killed by infrastructure after writing nine additional complete examples, increasing the expanded artifact from 36 to 45 rows.
 - Refreshed official and supplemental scores from the 45-row artifact. The official N=64 comparison now supports the expanded claim directly: Borda p=0.7 reaches 75.56% accuracy versus 73.33% for same-pool self-consistency, with 100% valid answer extraction.
+
+### [2026-06-19 00:21] - core_claim_plus
+- Job `dbfaf3c5-509` completed successfully, increasing the expanded N=64 artifact from 45 to 48 GSM8K examples.
+- Refreshed selections and scores from the 48-row artifact. Borda p=0.7 reaches 77.08% accuracy at N=64 versus 75.00% for same-pool self-consistency, and 72.92% at N=8 versus 68.75% for same-pool self-consistency. Valid answer extraction remains 100% for all official selectors.
+- Resubmitting the resumable expanded run toward 64 examples to make the core-plus result less sensitive to the partial subset.

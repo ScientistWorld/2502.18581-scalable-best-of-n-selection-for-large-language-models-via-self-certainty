@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Job 0a83a412-54a was killed by node reassignment after adding nine complete rows. Scores are refreshed for 45 rows; resume the final 3 rows to reach the 48-row N=64 artifact."
+notes: "Job dbfaf3c5-509 completed the 48-row N=64 artifact and refreshed scores; resume the expanded run toward 64 rows for a stronger core_claim_plus result."
