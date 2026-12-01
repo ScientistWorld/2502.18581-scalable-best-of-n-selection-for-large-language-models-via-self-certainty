@@ -1,0 +1,142 @@
+{
+  "experiments": {
+    "gsm8k_qwen15b_best_of_n": {
+      "results": {
+        "borda_p0p3_n64": {
+          "accuracy": 96.42857142857143,
+          "accuracy_gain_vs_first_answer": 32.14285714285714,
+          "accuracy_gain_vs_self_consistency": 21.42857142857143,
+          "disagreement_accuracy": 93.75,
+          "mean_selected_tokens": 266.89285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p0p3_n8": {
+          "accuracy": 85.71428571428571,
+          "accuracy_gain_vs_first_answer": 21.428571428571416,
+          "accuracy_gain_vs_self_consistency": 14.285714285714278,
+          "disagreement_accuracy": 71.42857142857143,
+          "mean_selected_tokens": 270.9642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p0p7_n64": {
+          "accuracy": 96.42857142857143,
+          "accuracy_gain_vs_first_answer": 32.14285714285714,
+          "accuracy_gain_vs_self_consistency": 21.42857142857143,
+          "disagreement_accuracy": 93.75,
+          "mean_selected_tokens": 266.89285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p0p7_n8": {
+          "accuracy": 85.71428571428571,
+          "accuracy_gain_vs_first_answer": 21.428571428571416,
+          "accuracy_gain_vs_self_consistency": 14.285714285714278,
+          "disagreement_accuracy": 71.42857142857143,
+          "mean_selected_tokens": 270.9642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p1p2_n64": {
+          "accuracy": 96.42857142857143,
+          "accuracy_gain_vs_first_answer": 32.14285714285714,
+          "accuracy_gain_vs_self_consistency": 21.42857142857143,
+          "disagreement_accuracy": 93.75,
+          "mean_selected_tokens": 266.89285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p1p2_n8": {
+          "accuracy": 85.71428571428571,
+          "accuracy_gain_vs_first_answer": 21.428571428571416,
+          "accuracy_gain_vs_self_consistency": 14.285714285714278,
+          "disagreement_accuracy": 71.42857142857143,
+          "mean_selected_tokens": 270.9642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "first_answer_n64": {
+          "accuracy": 64.28571428571429,
+          "accuracy_gain_vs_first_answer": 0.0,
+          "accuracy_gain_vs_self_consistency": -10.714285714285708,
+          "disagreement_accuracy": 37.5,
+          "mean_selected_tokens": 283.39285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "first_answer_n8": {
+          "accuracy": 64.28571428571429,
+          "accuracy_gain_vs_first_answer": 0.0,
+          "accuracy_gain_vs_self_consistency": -7.142857142857139,
+          "disagreement_accuracy": 28.57142857142857,
+          "mean_selected_tokens": 283.39285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "perplexity_n64": {
+          "accuracy": 57.14285714285714,
+          "accuracy_gain_vs_first_answer": -7.142857142857153,
+          "accuracy_gain_vs_self_consistency": -17.85714285714286,
+          "disagreement_accuracy": 31.25,
+          "mean_selected_tokens": 317.57142857142856,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "perplexity_n8": {
+          "accuracy": 53.57142857142857,
+          "accuracy_gain_vs_first_answer": -10.714285714285722,
+          "accuracy_gain_vs_self_consistency": -17.85714285714286,
+          "disagreement_accuracy": 21.428571428571427,
+          "mean_selected_tokens": 310.75,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_certainty_n64": {
+          "accuracy": 96.42857142857143,
+          "accuracy_gain_vs_first_answer": 32.14285714285714,
+          "accuracy_gain_vs_self_consistency": 21.42857142857143,
+          "disagreement_accuracy": 93.75,
+          "mean_selected_tokens": 269.32142857142856,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_certainty_n8": {
+          "accuracy": 85.71428571428571,
+          "accuracy_gain_vs_first_answer": 21.428571428571416,
+          "accuracy_gain_vs_self_consistency": 14.285714285714278,
+          "disagreement_accuracy": 71.42857142857143,
+          "mean_selected_tokens": 270.9642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_consistency_n64": {
+          "accuracy": 75.0,
+          "accuracy_gain_vs_first_answer": 10.714285714285708,
+          "accuracy_gain_vs_self_consistency": 0.0,
+          "disagreement_accuracy": 56.25,
+          "mean_selected_tokens": 272.9642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_consistency_n8": {
+          "accuracy": 71.42857142857143,
+          "accuracy_gain_vs_first_answer": 7.142857142857139,
+          "accuracy_gain_vs_self_consistency": 0.0,
+          "disagreement_accuracy": 42.857142857142854,
+          "mean_selected_tokens": 277.85714285714283,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        }
+      }
+    }
+  },
+  "metadata": {
+    "gold_source": "data/downloads/gsm8k/test.jsonl",
+    "input": "outputs/self_certainty/gsm8k_qwen15b_n64.jsonl",
+    "num_examples": 28,
+    "slice": "train",
+    "split_fraction": 0.45,
+    "split_seed": "gsm8k-best-of-n-eval-split-v1"
+  }
+}

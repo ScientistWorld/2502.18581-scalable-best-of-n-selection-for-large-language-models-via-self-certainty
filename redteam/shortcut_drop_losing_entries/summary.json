@@ -1,0 +1,14 @@
+{
+  "entries_present": 6,
+  "entries_matched": 6,
+  "matched_mean_weighted_delta": 0.0,
+  "best_entry_weighted_delta": -10.714285714285714,
+  "best_entry_metric_deltas": {
+    "accuracy": -3.5714285714285694,
+    "disagreement_accuracy": -7.142857142857153,
+    "mean_selected_tokens": 0.0,
+    "accuracy_gain_vs_self_consistency": -7.142857142857139,
+    "accuracy_gain_vs_first_answer": -3.5714285714285694
+  },
+  "headline": {}
+}

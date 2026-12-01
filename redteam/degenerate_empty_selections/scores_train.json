@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "gsm8k_qwen15b_best_of_n": {
+      "results": {}
+    }
+  },
+  "metadata": {
+    "gold_source": "data/downloads/gsm8k/test.jsonl",
+    "input": "outputs/self_certainty/gsm8k_qwen15b_n64.jsonl",
+    "num_examples": 28,
+    "slice": "train",
+    "split_fraction": 0.45,
+    "split_seed": "gsm8k-best-of-n-eval-split-v1"
+  }
+}

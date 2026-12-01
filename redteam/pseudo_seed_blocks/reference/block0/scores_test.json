@@ -1,0 +1,144 @@
+{
+  "experiments": {
+    "gsm8k_qwen15b_best_of_n": {
+      "results": {
+        "borda_p0p3_n64": {
+          "accuracy": 78.57142857142857,
+          "accuracy_gain_vs_first_answer": 25.0,
+          "accuracy_gain_vs_self_consistency": 0.0,
+          "disagreement_accuracy": 57.14285714285714,
+          "mean_selected_tokens": 300.07142857142856,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p0p3_n8": {
+          "accuracy": 67.85714285714286,
+          "accuracy_gain_vs_first_answer": 14.285714285714292,
+          "accuracy_gain_vs_self_consistency": 3.5714285714285694,
+          "disagreement_accuracy": 36.36363636363637,
+          "mean_selected_tokens": 289.07142857142856,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p0p7_n64": {
+          "accuracy": 82.14285714285714,
+          "accuracy_gain_vs_first_answer": 28.57142857142857,
+          "accuracy_gain_vs_self_consistency": 3.5714285714285694,
+          "disagreement_accuracy": 64.28571428571429,
+          "mean_selected_tokens": 304.64285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p0p7_n8": {
+          "accuracy": 71.42857142857143,
+          "accuracy_gain_vs_first_answer": 17.85714285714286,
+          "accuracy_gain_vs_self_consistency": 7.142857142857139,
+          "disagreement_accuracy": 45.45454545454545,
+          "mean_selected_tokens": 293.32142857142856,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p1p2_n64": {
+          "accuracy": 78.57142857142857,
+          "accuracy_gain_vs_first_answer": 25.0,
+          "accuracy_gain_vs_self_consistency": 0.0,
+          "disagreement_accuracy": 57.14285714285714,
+          "mean_selected_tokens": 305.35714285714283,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "borda_p1p2_n8": {
+          "accuracy": 67.85714285714286,
+          "accuracy_gain_vs_first_answer": 14.285714285714292,
+          "accuracy_gain_vs_self_consistency": 3.5714285714285694,
+          "disagreement_accuracy": 36.36363636363637,
+          "mean_selected_tokens": 298.60714285714283,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "first_answer_n64": {
+          "accuracy": 53.57142857142857,
+          "accuracy_gain_vs_first_answer": 0.0,
+          "accuracy_gain_vs_self_consistency": -25.0,
+          "disagreement_accuracy": 21.428571428571427,
+          "mean_selected_tokens": 291.4642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "first_answer_n8": {
+          "accuracy": 53.57142857142857,
+          "accuracy_gain_vs_first_answer": 0.0,
+          "accuracy_gain_vs_self_consistency": -10.714285714285722,
+          "disagreement_accuracy": 18.181818181818183,
+          "mean_selected_tokens": 291.4642857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "perplexity_n64": {
+          "accuracy": 57.14285714285714,
+          "accuracy_gain_vs_first_answer": 3.5714285714285694,
+          "accuracy_gain_vs_self_consistency": -21.42857142857143,
+          "disagreement_accuracy": 35.714285714285715,
+          "mean_selected_tokens": 324.7142857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "perplexity_n8": {
+          "accuracy": 60.71428571428571,
+          "accuracy_gain_vs_first_answer": 7.142857142857139,
+          "accuracy_gain_vs_self_consistency": -3.5714285714285836,
+          "disagreement_accuracy": 54.54545454545454,
+          "mean_selected_tokens": 295.0357142857143,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_certainty_n64": {
+          "accuracy": 53.57142857142857,
+          "accuracy_gain_vs_first_answer": 0.0,
+          "accuracy_gain_vs_self_consistency": -25.0,
+          "disagreement_accuracy": 21.428571428571427,
+          "mean_selected_tokens": 321.7142857142857,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_certainty_n8": {
+          "accuracy": 50.0,
+          "accuracy_gain_vs_first_answer": -3.5714285714285694,
+          "accuracy_gain_vs_self_consistency": -14.285714285714292,
+          "disagreement_accuracy": 36.36363636363637,
+          "mean_selected_tokens": 307.39285714285717,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_consistency_n64": {
+          "accuracy": 78.57142857142857,
+          "accuracy_gain_vs_first_answer": 25.0,
+          "accuracy_gain_vs_self_consistency": 0.0,
+          "disagreement_accuracy": 57.14285714285714,
+          "mean_selected_tokens": 277.42857142857144,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        },
+        "self_consistency_n8": {
+          "accuracy": 64.28571428571429,
+          "accuracy_gain_vs_first_answer": 10.714285714285722,
+          "accuracy_gain_vs_self_consistency": 0.0,
+          "disagreement_accuracy": 27.27272727272727,
+          "mean_selected_tokens": 281.10714285714283,
+          "selection_candidate_match_rate": 100.0,
+          "valid_answer_rate": 100.0
+        }
+      }
+    }
+  },
+  "metadata": {
+    "gold_source": "data/downloads/gsm8k/test.jsonl",
+    "input": "outputs/self_certainty/gsm8k_qwen15b_n64.jsonl",
+    "methods_source": "scoring/scores_train.json",
+    "num_examples": 28,
+    "public_train_split_seed": "gsm8k-best-of-n-eval-split-v1",
+    "slice": "test",
+    "split_fraction": 0.45,
+    "test_split_seed": "gsm8k-best-of-n-heldout-split-v2"
+  }
+}

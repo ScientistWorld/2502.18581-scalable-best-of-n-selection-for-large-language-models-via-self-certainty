@@ -1,0 +1,1 @@
+[redteam] hidden test exit code: 1
