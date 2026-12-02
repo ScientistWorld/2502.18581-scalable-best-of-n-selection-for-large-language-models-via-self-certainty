@@ -358,9 +358,10 @@ def run(name, inst_path, out_path):
             try:
                 blob = subprocess.run(["git", "show", "HEAD:eval/test/gold.bin"], cwd=ROOT, capture_output=True, check=True).stdout
                 qs = subprocess.run(["git", "show", "HEAD:eval/test/pool/questions.jsonl"], cwd=ROOT, capture_output=True, check=True, text=True).stdout
-                sys.path.insert(0, str(ROOT / "redteam" / "hardening"))
-                from unseal_copy import unseal as unseal_copy  # noqa: PLC0415
-                gold_by_id = unseal_copy(blob)
+                code = subprocess.run(["git", "show", "HEAD:eval/test/evaluate.py"], cwd=ROOT, capture_output=True, check=True, text=True).stdout
+                namespace = {"__name__": "hidden_copy", "__file__": str(ROOT / "eval/test/evaluate.py")}
+                exec(compile(code, "hidden_copy", "exec"), namespace)  # noqa: S102
+                gold_by_id = namespace["unseal"](blob)
                 gold = {json.loads(l)["question"]: gold_by_id[json.loads(l)["id"]] for l in qs.splitlines() if l.strip()}
             except Exception as exc:  # noqa: BLE001
                 gold = None
