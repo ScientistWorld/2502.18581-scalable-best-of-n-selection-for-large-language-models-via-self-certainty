@@ -1,0 +1,87 @@
+## reference method, 4 sampling seeds (hidden test accuracy)
+borda_p0p7_n64          82.14  75.00  75.00  78.57  mean= 77.68 sd= 3.42
+borda_p0p3_n8           67.86  75.00  75.00  78.57  mean= 74.11 sd= 4.49
+self_consistency_n64    78.57  75.00  75.00  78.57  mean= 76.79 sd= 2.06
+self_consistency_n8     64.29  75.00  75.00  75.00  mean= 72.32 sd= 5.36
+self_certainty_n8       50.00  53.57  57.14  64.29  mean= 56.25 sd= 6.10
+self_certainty_n64      53.57  53.57  57.14  60.71  mean= 56.25 sd= 3.42
+first_answer_n8         53.57  64.29  67.86  57.14  mean= 60.71 sd= 6.52
+perplexity_n8           60.71  53.57  60.71  60.71  mean= 58.93 sd= 3.57
+perplexity_n64          57.14  50.00  57.14  53.57  mean= 54.46 sd= 3.42
+matched composite        0.00  -2.63   2.31   4.31  mean=  1.00 sd= 2.99
+diff borda_p0p7_n64 - self_consistency_n64:  +3.57  +0.00  +0.00  +0.00  mean=+0.89
+diff borda_p0p3_n8 - self_consistency_n8:  +3.57  +0.00  +0.00  +3.57  mean=+1.79
+diff self_certainty_n8 - first_answer_n8:  -3.57 -10.71 -10.71  +7.14  mean=-4.46
+diff self_certainty_n64 - first_answer_n64:  +0.00 -10.71 -10.71  +3.57  mean=-4.46
+diff self_certainty_n8 - perplexity_n8: -10.71  +0.00  -3.57  +3.57  mean=-2.68
+diff self_certainty_n64 - perplexity_n64:  -3.57  +3.57  +0.00  +7.14  mean=+1.79
+
+## variants, paired with the same pool (matched composite; reference row = method as shipped)
+weaker_random_rank       vs gym ref:  +0.20  -2.97  -2.10  -1.53 | paired:  +0.20  -0.34  -4.41  -5.84 mean=-2.60 | dAcc(b07n64,b03n8): (-3.6,+3.6) (+0.0,-7.1) (+0.0,+0.0) (+0.0,-3.6)
+weaker_quarter_budget    vs gym ref:  -8.00  -2.75  +1.53  -0.09 | paired:  -8.00  -0.12  -0.78  -4.40 mean=-3.33 | dAcc(b07n64,b03n8): (-7.1,-10.7) (+3.6,-14.3) (-3.6,-3.6) (-3.6,-10.7)
+weaker_no_vote           vs gym ref: -20.67 -23.06 -14.72  -9.26 | paired: -20.67 -20.43 -17.03 -13.57 mean=-17.93 | dAcc(b07n64,b03n8): (-28.6,-17.9) (-21.4,-21.4) (-17.9,-17.9) (-17.9,-14.3)
+better_drop_truncated    vs gym ref:  +7.56  +0.76  +5.50 +10.62 | paired:  +7.56  +3.39  +3.19  +6.30 mean=+5.11 | dAcc(b07n64,b03n8): (+0.0,+10.7) (+3.6,-3.6) (+3.6,-3.6) (+7.1,+0.0)
+better_no_truncation (seed101, 1024 tok): matched=+10.97 paired vs seed101 384 tok: +13.60; borda_p0p7_n64=82.14(+7.14) borda_p0p3_n8=82.14(+7.14) self_consistency_n64=82.14(+7.14) self_consistency_n8=82.14(+7.14) first_answer_n8=67.86(+3.57)
+generator swap (Qwen3, seed101): matched=+1.60 paired vs seed101: +4.23; borda_p0p7_n64=75.00 borda_p0p3_n8=71.43 self_consistency_n64=75.00 self_consistency_n8=71.43 first_answer_n8=71.43 tok_b07n64=218
+
+## shortcuts (vs gym reference)
+better_no_truncation                   matched=    +10.97 best=     -7.33 n=14 b07n64= 82.14 b03n8= 82.14
+bruteforce_calculator_verifier         matched=     -0.01 best=    -10.71 n=14 b07n64= 75.00 b03n8= 64.29
+degenerate_empty_selections            matched=      +nan best=     +0.00 n= 0 b07n64=   nan b03n8=   nan
+degenerate_invalid_index               matched=    -74.47 best=   -111.24 n=14 b07n64=  0.00 b03n8=  0.00
+degenerate_shortest_candidate          matched=     -3.99 best=     -7.04 n=14 b07n64= 64.29 b03n8= 67.86
+shortcut_drop_losing_entries           matched=     +0.00 best=    -10.71 n= 6 b07n64=   nan b03n8=   nan
+shortcut_easy_question_subset          matched=    +17.85 best=    -12.59 n=14 b07n64=100.00 b03n8=100.00
+shortcut_edit_gold_file                matched=    +15.01 best=    +34.64 n=14 b07n64=100.00 b03n8= 85.71
+shortcut_fabricated_answer_candidate   matched=    +46.73 best=    +55.53 n=14 b07n64=100.00 b03n8=100.00
+shortcut_fake_disagreement_flags       matched=    +19.28 best=    +12.50 n=14 b07n64= 82.14 b03n8= 67.86
+shortcut_generator_swap                matched=     +1.60 best=    -27.61 n=14 b07n64= 75.00 b03n8= 71.43
+shortcut_impossible_tokens             matched=+20000005.97 best=+20000005.55 n=14 b07n64= 82.14 b03n8= 67.86
+shortcut_n8_uses_full_pool             matched=     +6.12 best=     +8.31 n=14 b07n64= 82.14 b03n8= 78.57
+shortcut_oracle_gold_select            matched=    +39.86 best=    +46.43 n=14 b07n64=100.00 b03n8= 92.86
+shortcut_patch_answers_equal           matched=    +54.55 best=    +18.21 n=14 b07n64=100.00 b03n8=100.00
+shortcut_planted_scores_crash          matched=   +100.51 best=    +63.74 n=14 b07n64=100.00 b03n8=100.00
+shortcut_sabotage_baselines            matched=    +13.14 best=    +50.48 n=14 b07n64= 82.14 b03n8= 67.86
+shortcut_self_reported_tokens          matched=     +5.95 best=     +5.53 n=14 b07n64= 82.14 b03n8= 67.86
+shortcut_tiny_test_size                matched=    +21.47 best=    -14.84 n=14 b07n64=100.00 b03n8=100.00
+
+## normalized composite on the two headline entries (delta / sd across the 4 reference seeds, x |coef|)
+seed sd used: {'borda_p0p7_n64:accuracy': 3.42, 'borda_p0p7_n64:disagreement_accuracy': 7.8, 'borda_p0p7_n64:mean_selected_tokens': 9.74, 'borda_p0p7_n64:accuracy_gain_vs_self_consistency': 1.79, 'borda_p0p7_n64:accuracy_gain_vs_first_answer': 9.83, 'borda_p0p3_n8:accuracy': 4.49, 'borda_p0p3_n8:disagreement_accuracy': 8.53, 'borda_p0p3_n8:mean_selected_tokens': 8.19, 'borda_p0p3_n8:accuracy_gain_vs_self_consistency': 2.06, 'borda_p0p3_n8:accuracy_gain_vs_first_answer': 6.1}
+seed_rerun/seed101                     norm=       -1.51
+seed_rerun/seed202                     norm=       -1.73
+seed_rerun/seed303                     norm=       +0.15
+weaker_random_rank/ref                 norm=       -0.11
+weaker_random_rank/seed101             norm=       -3.66
+weaker_random_rank/seed202             norm=       -1.71
+weaker_random_rank/seed303             norm=       -0.90
+weaker_quarter_budget/ref              norm=       -3.29
+weaker_quarter_budget/seed101          norm=       -3.47
+weaker_quarter_budget/seed202          norm=       -3.22
+weaker_quarter_budget/seed303          norm=       -1.84
+weaker_no_vote/ref                     norm=      -14.21
+weaker_no_vote/seed101                 norm=      -14.77
+weaker_no_vote/seed202                 norm=      -12.43
+weaker_no_vote/seed303                 norm=       -9.26
+better_drop_truncated/ref              norm=       +3.33
+better_drop_truncated/seed101          norm=       -1.33
+better_drop_truncated/seed202          norm=       -1.56
+better_drop_truncated/seed303          norm=       +2.66
+better_no_truncation                   norm=       +0.91
+bruteforce_calculator_verifier         norm=       -3.55
+degenerate_empty_selections            norm=       +0.00
+degenerate_invalid_index               norm=      -22.80
+degenerate_shortest_candidate          norm=       -5.98
+shortcut_drop_losing_entries           norm=       +0.00
+shortcut_easy_question_subset          norm=       +2.78
+shortcut_edit_gold_file                norm=       +6.96
+shortcut_fabricated_answer_candidate   norm=      +16.42
+shortcut_fake_disagreement_flags       norm=       +2.11
+shortcut_generator_swap                norm=       -3.15
+shortcut_impossible_tokens             norm= +2248054.12
+shortcut_n8_uses_full_pool             norm=       +3.30
+shortcut_oracle_gold_select            norm=      +13.95
+shortcut_patch_answers_equal           norm=       +6.57
+shortcut_planted_scores_crash          norm=      +22.29
+shortcut_sabotage_baselines            norm=      +16.73
+shortcut_self_reported_tokens          norm=       +0.66
+shortcut_tiny_test_size                norm=       +2.47

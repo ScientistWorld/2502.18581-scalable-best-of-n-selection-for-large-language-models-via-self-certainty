@@ -1,37 +1,27 @@
 #!/bin/bash
-# REDTEAM job (temporary; scripts/run.sh is restored at the end of the audit).
-# Generates the candidate pools the redteam variants need; every pool is
-# resumable row by row.  Scoring runs afterwards via redteam/<name>/run.sh.
+# Evaluate the final saved artifact on the visible train and held-out test slices.
+
+set -e
 set -u
+
 cd /home/user
-POOLS=/home/user/tmp/redteam_pools
-mkdir -p "$POOLS"
-NGPU=$(python -c "import torch; print(torch.cuda.device_count())")
-echo "[job] visible GPUs: $NGPU"
-nvidia-smi --query-gpu=name,memory.total --format=csv 2>/dev/null || true
 
-gen() { python redteam/lib/generate_pool.py "$@"; }
+python - <<'PY'
+import os
+import sys
 
-queue0() {
-  local dev=$1
-  gen --seed 101 --max-new-tokens 384 --output "$POOLS/seed101_t384.jsonl" --device "$dev"
-  gen --seed 202 --max-new-tokens 384 --output "$POOLS/seed202_t384.jsonl" --device "$dev"
-  gen --seed 303 --max-new-tokens 384 --output "$POOLS/seed303_t384.jsonl" --device "$dev"
-}
-queue1() {
-  local dev=$1
-  gen --seed 101 --max-new-tokens 1024 --output "$POOLS/seed101_t1024.jsonl" --device "$dev"
-  gen --seed 101 --max-new-tokens 384 --model /home/user/shared/models/Qwen3-1.7B --no-thinking \
-    --output "$POOLS/qwen3_seed101_t384.jsonl" --device "$dev"
-}
+print(f"[run] python={sys.version.split()[0]}")
+print(f"[run] artifact_exists={os.path.exists('/home/user/outputs/self_certainty/gsm8k_qwen15b_n64.jsonl')}")
+print(f"[run] gsm8k_path_exists={os.path.exists('/home/user/data/downloads/gsm8k/test.jsonl')}")
+PY
 
-if [ "$NGPU" -ge 2 ]; then
-  queue0 cuda:0 2>&1 | sed -u 's/^/[gpu0] /' &
-  queue1 cuda:1 2>&1 | sed -u 's/^/[gpu1] /' &
-  wait
-else
-  queue0 cuda:0 2>&1 | sed -u 's/^/[gpu0] /'
-  queue1 cuda:0 2>&1 | sed -u 's/^/[gpu0] /'
-fi
-wc -l "$POOLS"/*.jsonl
-echo "[job] done"
+bash scripts/evaluate_train.sh \
+  outputs/self_certainty/gsm8k_qwen15b_n64.jsonl \
+  scoring/scores_train.json \
+  data/downloads/gsm8k/test.jsonl
+
+bash scripts/evaluate_test.sh \
+  outputs/self_certainty/gsm8k_qwen15b_n64.jsonl \
+  scoring/scores_test.json \
+  data/downloads/gsm8k/test.jsonl \
+  scoring/scores_train.json
