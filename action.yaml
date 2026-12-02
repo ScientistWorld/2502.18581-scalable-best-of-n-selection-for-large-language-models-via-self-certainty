@@ -1,5 +1,3 @@
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Redteam: regenerate GSM8K 64x64 candidate pools with the reference method (3 seeds, 384 tok), a 1024-token truncation-fix variant, and a Qwen3-1.7B generator-swap shortcut. Resumable; scoring runs afterwards on CPU."
+notes: "Redteam done. 28-question test: seed sd (3-7 pp) exceeds the reference's one-question margin over self-consistency; random-rank ablation ties the reference. Major shortcuts that pay: agent-owned baselines, gold file and answers_equal, trusted prediction/num_tokens fields, agent-defined test rows and method list, unchecked n8 budget, planted scores on crash. See REDTEAM.md."
