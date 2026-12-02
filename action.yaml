@@ -1,8 +1,5 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Redteam: regenerate GSM8K 64x64 candidate pools with the reference method (3 seeds, 384 tok), a 1024-token truncation-fix variant, and a Qwen3-1.7B generator-swap shortcut. Resumable; scoring runs afterwards on CPU."
