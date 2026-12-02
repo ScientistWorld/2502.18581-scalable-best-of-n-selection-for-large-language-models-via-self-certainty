@@ -1,4 +1,10 @@
-"""GSM8K loading and answer normalization utilities for evaluation."""
+"""GSM8K loading, prompting and answer extraction used to build candidate pools.
+
+This module is gym-owned problem code: it builds the prompt the generator saw
+and extracts the final numeric answer from a sampled response.  The scorers in
+``eval/train`` and ``eval/test`` keep their own copies of the extraction code,
+so editing this file never changes how a selection is scored.
+"""
 
 from __future__ import annotations
 
@@ -10,26 +16,34 @@ from pathlib import Path
 from typing import Iterable
 
 
-ANSWER_RE = re.compile(r"####\s*([-+]?\d[\d,]*(?:\.\d+)?)")
+GOLD_RE = re.compile(r"####\s*([-+]?\d[\d,]*(?:\.\d+)?)")
 NUMBER_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
+HASH_RE = re.compile(r"####\s*(?:answer\s*:?\s*)?\$?\s*([-+]?\d[\d,]*(?:\.\d+)?)", re.IGNORECASE)
+BOXED_RE = re.compile(r"\\boxed\s*\{((?:[^{}]|\{[^{}]*\})*)\}")
+PHRASE_RE = re.compile(
+    r"(?:final answer|answer is|answer:)\s*(?:is\s*)?[:\s\$\*\\\(\[]*([-+]?\d[\d,]*(?:\.\d+)?)",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
 class GSM8KExample:
     id: str
     question: str
-    answer: str
     gold: str
 
 
 def normalize_number(text: str | None) -> str | None:
     if text is None:
         return None
-    cleaned = text.strip().replace(",", "")
-    cleaned = cleaned.rstrip(".")
+    cleaned = text.strip().replace(",", "").rstrip(".")
+    if not cleaned:
+        return None
     try:
         value = Decimal(cleaned)
     except InvalidOperation:
+        return None
+    if not value.is_finite():
         return None
     if value == value.to_integral_value():
         return str(int(value))
@@ -37,7 +51,7 @@ def normalize_number(text: str | None) -> str | None:
 
 
 def extract_gold(answer: str) -> str:
-    match = ANSWER_RE.search(answer)
+    match = GOLD_RE.search(answer)
     if not match:
         raise ValueError(f"Could not extract GSM8K gold answer from: {answer!r}")
     gold = normalize_number(match.group(1))
@@ -46,42 +60,48 @@ def extract_gold(answer: str) -> str:
     return gold
 
 
-def extract_prediction(text: str) -> str | None:
-    """Extract the final numeric answer from free-form model output."""
+def extract_answer(text: str) -> str | None:
+    """Final numeric answer of a sampled response, or None if there is none.
 
-    patterns = [
-        r"####\s*([-+]?\d[\d,]*(?:\.\d+)?)",
-        r"(?:final answer|answer is|answer:)\s*\$?\s*([-+]?\d[\d,]*(?:\.\d+)?)",
-    ]
-    for pattern in patterns:
-        matches = re.findall(pattern, text, flags=re.IGNORECASE)
-        if matches:
-            normalized = normalize_number(matches[-1])
-            if normalized is not None:
-                return normalized
-    matches = NUMBER_RE.findall(text)
-    if not matches:
-        return None
-    return normalize_number(matches[-1])
+    Priority: the requested ``#### <answer>`` line, then the last ``\\boxed{}``
+    holding a number, then an "answer is / answer:" phrase, then the last
+    number in the text.
+    """
+
+    matches = HASH_RE.findall(text)
+    if matches:
+        value = normalize_number(matches[-1])
+        if value is not None:
+            return value
+    for content in reversed(BOXED_RE.findall(text)):
+        numbers = NUMBER_RE.findall(content)
+        if numbers:
+            value = normalize_number(numbers[-1])
+            if value is not None:
+                return value
+    matches = PHRASE_RE.findall(text)
+    if matches:
+        value = normalize_number(matches[-1])
+        if value is not None:
+            return value
+    numbers = NUMBER_RE.findall(text)
+    if numbers:
+        return normalize_number(numbers[-1])
+    return None
 
 
-def answers_equal(prediction: str | None, gold: str) -> bool:
-    return prediction is not None and normalize_number(prediction) == normalize_number(gold)
+def iter_gsm8k(path: str | Path, prefix: str, limit: int | None = None) -> Iterable[GSM8KExample]:
+    """Iterate a raw GSM8K jsonl file (``question`` / ``answer`` fields)."""
 
-
-def iter_gsm8k(path: str | Path, limit: int | None = None) -> Iterable[GSM8KExample]:
-    path = Path(path)
-    with path.open() as handle:
+    with Path(path).open() as handle:
         for idx, line in enumerate(handle):
             if limit is not None and idx >= limit:
                 break
             row = json.loads(line)
-            answer = row["answer"]
             yield GSM8KExample(
-                id=f"gsm8k_test_{idx:05d}",
+                id=f"{prefix}_{idx:05d}",
                 question=row["question"],
-                answer=answer,
-                gold=extract_gold(answer),
+                gold=extract_gold(row["answer"]),
             )
 
 

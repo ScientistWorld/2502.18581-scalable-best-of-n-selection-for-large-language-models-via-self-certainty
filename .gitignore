@@ -231,3 +231,8 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Gym-owned candidate pools are committed (built once by scripts/build_pools.sh).
+!data/pool/train/pool-*.jsonl.gz
+!eval/test/pool/pool-*.jsonl.gz
+!eval/test/gold.bin

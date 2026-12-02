@@ -1,33 +1,9 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Development evaluation: score scripts/select.sh on the visible train pool.
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
+#   bash scripts/evaluate.sh [OUTPUT]      (default scoring/scores.json)
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
-
-set -e
-set -u
-
+# Identical to scripts/evaluate_train.sh except for the default output path.
+set -euo pipefail
 cd /home/user
-
-mkdir -p scoring
-
-INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
-OUTPUT="${2:-scoring/scores.json}"
-
-python -m eval.evaluate_gsm8k --input "$INPUT" --output "$OUTPUT"
+bash scripts/evaluate_train.sh "${1:-scoring/scores.json}"

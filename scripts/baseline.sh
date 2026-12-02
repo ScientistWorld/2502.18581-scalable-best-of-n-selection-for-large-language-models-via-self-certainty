@@ -1,24 +1,10 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Run one simple baseline selector through the selector interface.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
+#   bash scripts/baseline.sh <first_answer|majority_vote|max_mean_logprob> INSTANCES.jsonl OUTPUT.jsonl
 #
-# Usage:
-#   bash scripts/baseline.sh <name>
-
-set -e
-set -u
-
+# To score a baseline with the train evaluator, point scripts/select.sh at it, e.g.
+#   python -m baseline.baselines --kind majority_vote --instances "$1" --output "$2"
+set -euo pipefail
 cd /home/user
-
-INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b.jsonl}"
-OUTPUT="${2:-outputs/baseline/gsm8k_qwen15b_baselines.jsonl}"
-
-python -m baseline.baselines --input "$INPUT" --output "$OUTPUT"
+python -m baseline.baselines --kind "$1" --instances "$2" --output "$3"

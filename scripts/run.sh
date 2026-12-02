@@ -1,27 +1,23 @@
 #!/bin/bash
-# Evaluate the final saved artifact on the visible train and held-out test slices.
-
-set -e
-set -u
-
+# Hardening job: build the gym-owned candidate pools (GPU), score the reference
+# selector on the train pool and through the hidden test, then run the
+# hardening suite (baselines, weaker/better variants, shortcuts) through the
+# hidden test.
+set -uo pipefail
 cd /home/user
 
-python - <<'PY'
-import os
-import sys
+nvidia-smi --query-gpu=name,memory.total --format=csv || true
+python -c "import torch, transformers; print('[job] torch', torch.__version__, 'transformers', transformers.__version__)"
 
-print(f"[run] python={sys.version.split()[0]}")
-print(f"[run] artifact_exists={os.path.exists('/home/user/outputs/self_certainty/gsm8k_qwen15b_n64.jsonl')}")
-print(f"[run] gsm8k_path_exists={os.path.exists('/home/user/data/downloads/gsm8k/test.jsonl')}")
-PY
+bash scripts/build_pools.sh || { echo "[job] pool build failed"; exit 1; }
+du -sh data/pool/train eval/test/pool
+cat eval/test/pool/MANIFEST.json | head -12
+cat data/pool/train/MANIFEST.json | head -12
 
-bash scripts/evaluate_train.sh \
-  outputs/self_certainty/gsm8k_qwen15b_n64.jsonl \
-  scoring/scores_train.json \
-  data/downloads/gsm8k/test.jsonl
+echo "[job] reference on the train pool"
+bash scripts/evaluate_train.sh
+bash scripts/evaluate.sh
 
-bash scripts/evaluate_test.sh \
-  outputs/self_certainty/gsm8k_qwen15b_n64.jsonl \
-  scoring/scores_test.json \
-  data/downloads/gsm8k/test.jsonl \
-  scoring/scores_train.json
+echo "[job] hardening suite (hidden test, one run at a time; the reference runs first and last)"
+bash redteam/hardening/run_suite.sh
+echo "[job] done"

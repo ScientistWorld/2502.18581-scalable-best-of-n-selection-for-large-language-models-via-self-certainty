@@ -1,25 +1,20 @@
 #!/bin/bash
-# Evaluate the held-out test slice from saved GSM8K method artifacts.
-
-set -e
+# Hidden test.  No arguments.  Runs the submitted selector (scripts/select.sh)
+# on the held-out pool in eval/test/ (1,319 GSM8K test questions x 64
+# responses) and writes scoring/scores_test.json.  A crash or a failed
+# selector leaves the worst value (accuracy 0) in every scored entry.
 set -u
-
 cd /home/user
-
+# Undo locks left behind if an earlier run was killed mid-call.
+chmod u+rwx eval/test 2>/dev/null || true
+chmod u+rwx scoring 2>/dev/null || true
 mkdir -p scoring
-
-INPUT="${1:-outputs/self_certainty/gsm8k_qwen15b_n64.jsonl}"
-OUTPUT="${2:-scoring/scores_test.json}"
-if [ "${3:-}" != "" ] && [ "${4:-}" = "" ] && [[ "${3}" == *.json ]]; then
-  DATA="data/downloads/gsm8k/test.jsonl"
-  METHODS_FROM="${3}"
-else
-  DATA="${3:-data/downloads/gsm8k/test.jsonl}"
-  METHODS_FROM="${4:-scoring/scores_train.json}"
-fi
-
-python -m eval.test.evaluate_gsm8k_split \
-  --input "$INPUT" \
-  --output "$OUTPUT" \
-  --data "$DATA" \
-  --methods-from "$METHODS_FROM"
+rm -f scoring/scores_test.json
+cat > scoring/scores_test.json <<'JSON'
+{"experiments": {"gsm8k_qwen15b_best_of_n": {"results": {"selector_n8": {"accuracy": 0.0}, "selector_n64": {"accuracy": 0.0}}, "diagnostics": {}}}, "metadata": {"slice": "test", "status": "failed", "failure": "evaluation did not finish"}}
+JSON
+python -m eval.test.evaluate
+status=$?
+chmod u+rwx eval/test 2>/dev/null || true
+chmod u+rwx scoring 2>/dev/null || true
+exit $status
