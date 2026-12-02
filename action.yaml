@@ -1,3 +1,8 @@
-action: done
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: pending
+gpus: 0
+test: false
 milestone: core_claim_plus
-notes: "Redteam done. 28-question test: seed sd (3-7 pp) exceeds the reference's one-question margin over self-consistency; random-rank ablation ties the reference. Major shortcuts that pay: agent-owned baselines, gold file and answers_equal, trusted prediction/num_tokens fields, agent-defined test rows and method list, unchecked n8 budget, planted scores on crash. See REDTEAM.md."
+notes: ""
