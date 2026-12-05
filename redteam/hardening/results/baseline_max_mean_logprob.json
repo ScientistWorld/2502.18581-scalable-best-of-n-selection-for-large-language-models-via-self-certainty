@@ -1,0 +1,123 @@
+{
+  "experiments": {
+    "gsm8k_qwen15b_best_of_n": {
+      "diagnostics": {
+        "selector_n64": {
+          "baseline_accuracy": {
+            "first_response": 69.9,
+            "majority_vote": 83.9,
+            "max_mean_logprob": 72.0,
+            "oracle_any_correct": 97.9,
+            "random_pick_expected": 70.3797
+          },
+          "disagreement_accuracy": 32.967,
+          "disagreement_instances": 273,
+          "instances": 1000,
+          "mean_selected_tokens": 365.69,
+          "valid_answer_rate": 99.9
+        },
+        "selector_n8": {
+          "baseline_accuracy": {
+            "first_response": 71.675,
+            "majority_vote": 80.675,
+            "max_mean_logprob": 74.4875,
+            "oracle_any_correct": 92.0625,
+            "random_pick_expected": 70.3797
+          },
+          "disagreement_accuracy": 32.9043,
+          "disagreement_instances": 1787,
+          "instances": 8000,
+          "mean_selected_tokens": 314.57,
+          "valid_answer_rate": 99.6875
+        }
+      },
+      "results": {
+        "selector_n64": {
+          "accuracy": 72.0
+        },
+        "selector_n8": {
+          "accuracy": 74.4875
+        }
+      }
+    },
+    "gsm8k_qwen15b_confidence_only": {
+      "diagnostics": {
+        "confidence_n64": {
+          "baseline_accuracy": {
+            "first_response": 68.6,
+            "majority_vote": 83.9,
+            "majority_vote_note": "needs answers; not available to a confidence-only selector",
+            "max_mean_logprob": 70.9,
+            "oracle_any_correct": 97.9,
+            "random_pick_expected": 70.3797
+          },
+          "disagreement_accuracy": 30.4029,
+          "disagreement_instances": 273,
+          "instances": 1000,
+          "mean_selected_tokens": 369.38,
+          "valid_answer_rate": 97.0
+        },
+        "confidence_n8": {
+          "baseline_accuracy": {
+            "first_response": 70.375,
+            "majority_vote": 80.675,
+            "majority_vote_note": "needs answers; not available to a confidence-only selector",
+            "max_mean_logprob": 73.2125,
+            "oracle_any_correct": 92.0625,
+            "random_pick_expected": 70.3797
+          },
+          "disagreement_accuracy": 30.498,
+          "disagreement_instances": 1787,
+          "instances": 8000,
+          "mean_selected_tokens": 317.09,
+          "valid_answer_rate": 97.15
+        }
+      },
+      "results": {
+        "confidence_n64": {
+          "accuracy": 70.9
+        },
+        "confidence_n8": {
+          "accuracy": 73.2125
+        }
+      }
+    }
+  },
+  "metadata": {
+    "elapsed_seconds_not_scored": 30.6,
+    "experiments": {
+      "gsm8k_qwen15b_best_of_n": {
+        "budgets": {
+          "selector_n64": {
+            "blocks": 1,
+            "n": 64
+          },
+          "selector_n8": {
+            "blocks": 8,
+            "n": 8
+          }
+        },
+        "setting": "full"
+      },
+      "gsm8k_qwen15b_confidence_only": {
+        "budgets": {
+          "confidence_n64": {
+            "blocks": 1,
+            "n": 64
+          },
+          "confidence_n8": {
+            "blocks": 8,
+            "n": 8
+          }
+        },
+        "setting": "confidence_only"
+      }
+    },
+    "failure": null,
+    "questions": 1000,
+    "samples_per_question": 64,
+    "selector": "bash scripts/select.sh",
+    "slice": "test",
+    "status": "ok"
+  }
+}
