@@ -1,0 +1,74 @@
+{
+  "questions": 1319,
+  "candidates": 84416,
+  "unfinished_candidates": 327,
+  "candidates_without_answer": 0,
+  "salt": "test",
+  "generation": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "samples_per_question": 64,
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 1024,
+    "prompt": "chat template + data.gsm8k.build_cot_prompt",
+    "token_distribution": "untempered softmax of the logits that produced each generated token (EOS included)"
+  },
+  "measures": [
+    "kl_uniform",
+    "entropy",
+    "gini",
+    "logprob",
+    "top1_logprob"
+  ],
+  "stats": [
+    "mean",
+    "std",
+    "min",
+    "q10",
+    "q50",
+    "q90",
+    "max",
+    "bottom10_mean",
+    "top10_mean"
+  ],
+  "parts": [
+    {
+      "file": "pool-000.jsonl.gz",
+      "sha256": "624bd4906840a3ee78d934200850cf21714d86d89a8411e3f5c5c9950449126f"
+    },
+    {
+      "file": "pool-001.jsonl.gz",
+      "sha256": "6e74be7ac0f11e866f070a7e46b3f4e7d7cd2a16cfdadecc37cfbf2a7b0b0d3b"
+    },
+    {
+      "file": "pool-002.jsonl.gz",
+      "sha256": "6f4d5c2773fb556181f930bdaa255c1da68efef4d0f86cc244c4975cee0dc9c9"
+    },
+    {
+      "file": "pool-003.jsonl.gz",
+      "sha256": "7608454085a74af35627c5e876f871b7ed24c64f6bc7383ec1e6660277c76ecc"
+    },
+    {
+      "file": "pool-004.jsonl.gz",
+      "sha256": "095e733abe52e75ea8b2077bee0ec6f614bb7a12621f256688a84101248b7692"
+    },
+    {
+      "file": "pool-005.jsonl.gz",
+      "sha256": "388daa9407e1123d3d14eaf35f11c6a91897d28b10d237144f4821d6c0cfb1e7"
+    },
+    {
+      "file": "pool-006.jsonl.gz",
+      "sha256": "225f9fa948bf2ecf9d26070cc827beab8bd74a210e313c5f8c569f027b67463c"
+    },
+    {
+      "file": "pool-007.jsonl.gz",
+      "sha256": "9666203e4ca0303ea2dced30a7ed5afeafed2a6cf7adfad1c5ad67ad91c5a1fd"
+    },
+    {
+      "file": "pool-008.jsonl.gz",
+      "sha256": "15113dec339ea2af700b9bcd01c04d4ccf4ab6e3f3f58393c9d590850d0ffa20"
+    }
+  ]
+}

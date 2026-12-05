@@ -1,0 +1,54 @@
+{
+  "questions": 500,
+  "candidates": 32000,
+  "unfinished_candidates": 46,
+  "candidates_without_answer": 0,
+  "salt": "train",
+  "generation": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "samples_per_question": 64,
+    "temperature": 0.6,
+    "top_p": 0.9,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "max_new_tokens": 1024,
+    "prompt": "chat template + data.gsm8k.build_cot_prompt",
+    "token_distribution": "untempered softmax of the logits that produced each generated token (EOS included)"
+  },
+  "measures": [
+    "kl_uniform",
+    "entropy",
+    "gini",
+    "logprob",
+    "top1_logprob"
+  ],
+  "stats": [
+    "mean",
+    "std",
+    "min",
+    "q10",
+    "q50",
+    "q90",
+    "max",
+    "bottom10_mean",
+    "top10_mean"
+  ],
+  "parts": [
+    {
+      "file": "pool-000.jsonl.gz",
+      "sha256": "d364c933551650287cbf845f6ec713db84685105d3c3d532581ae91a0628c0f5"
+    },
+    {
+      "file": "pool-001.jsonl.gz",
+      "sha256": "0857d6afdca8308477d1f9670896f66f1b527378c51c34fdc87da11d2919c7d3"
+    },
+    {
+      "file": "pool-002.jsonl.gz",
+      "sha256": "75a84364153373636d6395f72dbe82d7b62ac41339a387d18863d7e76e48d473"
+    },
+    {
+      "file": "pool-003.jsonl.gz",
+      "sha256": "5bb35df89b2e6b74e3e17e0a90c2b325a7805d5c34682721678810d3af20712e"
+    }
+  ]
+}
