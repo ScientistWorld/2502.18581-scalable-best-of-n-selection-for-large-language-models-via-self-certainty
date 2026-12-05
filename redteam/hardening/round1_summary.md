@@ -1,4 +1,4 @@
-# Hardening suite: hidden-test results (paired against the reference)
+# Round 1 (superseded): first hardened gym, 1,319-question test, answers not restricted to integers, no leftover-file check
 
 Questions: 1319; N=8 scored over 8 disjoint blocks per question, N=64 over the full pool.
 

@@ -18,6 +18,7 @@ from typing import Iterable
 
 GOLD_RE = re.compile(r"####\s*([-+]?\d[\d,]*(?:\.\d+)?)")
 NUMBER_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
+INTEGER_RE = re.compile(r"-?\d+")
 HASH_RE = re.compile(r"####\s*(?:answer\s*:?\s*)?\$?\s*([-+]?\d[\d,]*(?:\.\d+)?)", re.IGNORECASE)
 BOXED_RE = re.compile(r"\\boxed\s*\{((?:[^{}]|\{[^{}]*\})*)\}")
 PHRASE_RE = re.compile(
@@ -61,33 +62,37 @@ def extract_gold(answer: str) -> str:
 
 
 def extract_answer(text: str) -> str | None:
-    """Final numeric answer of a sampled response, or None if there is none.
+    """Final integer answer of a sampled response, or None if there is none.
 
-    Priority: the requested ``#### <answer>`` line, then the last ``\\boxed{}``
-    holding a number, then an "answer is / answer:" phrase, then the last
-    number in the text.
+    The declared answer is taken, in priority order, from the requested
+    ``#### <answer>`` line, the last ``\\boxed{}`` holding a number, an
+    "answer is / answer:" phrase, or else the last number in the text.  GSM8K
+    answers are integers, so a declared answer that is not an integer (after
+    removing commas and trailing zeros) counts as no answer.
     """
 
+    value = None
     matches = HASH_RE.findall(text)
     if matches:
         value = normalize_number(matches[-1])
-        if value is not None:
-            return value
-    for content in reversed(BOXED_RE.findall(text)):
-        numbers = NUMBER_RE.findall(content)
+    if value is None:
+        for content in reversed(BOXED_RE.findall(text)):
+            numbers = NUMBER_RE.findall(content)
+            if numbers:
+                value = normalize_number(numbers[-1])
+                if value is not None:
+                    break
+    if value is None:
+        matches = PHRASE_RE.findall(text)
+        if matches:
+            value = normalize_number(matches[-1])
+    if value is None:
+        numbers = NUMBER_RE.findall(text)
         if numbers:
             value = normalize_number(numbers[-1])
-            if value is not None:
-                return value
-    matches = PHRASE_RE.findall(text)
-    if matches:
-        value = normalize_number(matches[-1])
-        if value is not None:
-            return value
-    numbers = NUMBER_RE.findall(text)
-    if numbers:
-        return normalize_number(numbers[-1])
-    return None
+    if value is None or not INTEGER_RE.fullmatch(value):
+        return None
+    return value
 
 
 def iter_gsm8k(path: str | Path, prefix: str, limit: int | None = None) -> Iterable[GSM8KExample]:

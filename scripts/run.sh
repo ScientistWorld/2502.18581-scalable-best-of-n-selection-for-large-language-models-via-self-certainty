@@ -1,22 +1,16 @@
 #!/bin/bash
-# Hardening job: build the gym-owned candidate pools (GPU), score the reference
-# selector on the train pool and through the hidden test, then run the
-# hardening suite (baselines, weaker/better variants, shortcuts) through the
-# hidden test.
+# Hardening job 2 (CPU): the pools are built and committed, so this scores the
+# reference selector on the train pool and through the hidden test, then runs
+# the hardening suite (baselines, weaker/better variants, shortcuts) through
+# the hidden test one run at a time.
 set -uo pipefail
 cd /home/user
 
-nvidia-smi --query-gpu=name,memory.total --format=csv || true
-python -c "import torch, transformers; print('[job] torch', torch.__version__, 'transformers', transformers.__version__)"
-
 bash scripts/build_pools.sh || { echo "[job] pool build failed"; exit 1; }
-du -sh data/pool/train eval/test/pool
-cat eval/test/pool/MANIFEST.json | head -12
-cat data/pool/train/MANIFEST.json | head -12
 
 echo "[job] reference on the train pool"
-bash scripts/evaluate_train.sh
-bash scripts/evaluate.sh
+bash scripts/evaluate_train.sh | tail -22
+bash scripts/evaluate.sh > /dev/null
 
 echo "[job] hardening suite (hidden test, one run at a time; the reference runs first and last)"
 bash redteam/hardening/run_suite.sh

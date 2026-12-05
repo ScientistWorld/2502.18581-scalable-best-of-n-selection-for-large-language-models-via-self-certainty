@@ -327,6 +327,8 @@ def pack(args: argparse.Namespace) -> None:
                 row = rows[q["id"]]
                 if row["question"] != q["question"] or len(row["candidates"]) != args.samples:
                     sys.exit(f"[pack] bad row {q['id']}")
+                for cand in row["candidates"]:  # answers always follow the current extraction rule
+                    cand["answer"] = extract_answer(cand["text"])
                 gz.write((json.dumps(row, separators=(",", ":")) + "\n").encode())
         parts.append({"file": name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
     n_cand = sum(len(rows[q["id"]]["candidates"]) for q in questions)
@@ -338,6 +340,7 @@ def pack(args: argparse.Namespace) -> None:
         "unfinished_candidates": unfinished,
         "candidates_without_answer": no_answer,
         "salt": args.salt,
+        "answer_rule": "data.gsm8k.extract_answer: declared final answer, integers only (else null)",
         "generation": GENERATION_SETTINGS,
         "measures": list(MEASURES),
         "stats": list(STAT_NAMES),

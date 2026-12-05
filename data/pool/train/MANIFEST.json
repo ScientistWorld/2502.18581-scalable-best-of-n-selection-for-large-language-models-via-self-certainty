@@ -1,9 +1,10 @@
 {
-  "questions": 500,
-  "candidates": 32000,
-  "unfinished_candidates": 46,
-  "candidates_without_answer": 0,
-  "salt": "train",
+  "questions": 319,
+  "candidates": 20416,
+  "unfinished_candidates": 61,
+  "candidates_without_answer": 643,
+  "salt": "test",
+  "answer_rule": "data.gsm8k.extract_answer: declared final answer, integers only (else null)",
   "generation": {
     "model": "Qwen/Qwen2.5-1.5B-Instruct",
     "samples_per_question": 64,
@@ -36,19 +37,15 @@
   "parts": [
     {
       "file": "pool-000.jsonl.gz",
-      "sha256": "d364c933551650287cbf845f6ec713db84685105d3c3d532581ae91a0628c0f5"
+      "sha256": "3bfa1d412d061ab787ec1b0ee3e0df9b5279d7131644f8d4490595602cafc525"
     },
     {
       "file": "pool-001.jsonl.gz",
-      "sha256": "0857d6afdca8308477d1f9670896f66f1b527378c51c34fdc87da11d2919c7d3"
+      "sha256": "65e9f197b616d915acdd406431fc62a1130c5e77bdfe1f1b6b7028782033b0d4"
     },
     {
       "file": "pool-002.jsonl.gz",
-      "sha256": "75a84364153373636d6395f72dbe82d7b62ac41339a387d18863d7e76e48d473"
-    },
-    {
-      "file": "pool-003.jsonl.gz",
-      "sha256": "5bb35df89b2e6b74e3e17e0a90c2b325a7805d5c34682721678810d3af20712e"
+      "sha256": "dba433fe75e10597c25023f092d9d0a008884559ae0bf250a6f8496e1a50bad8"
     }
   ]
 }

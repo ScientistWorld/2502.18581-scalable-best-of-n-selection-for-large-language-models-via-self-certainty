@@ -1,108 +1,71 @@
 {
   "experiments": {
     "gsm8k_qwen15b_best_of_n": {
-      "description": "GSM8K Best-of-N selection at N=8. Paper reference numbers are Table 1 GSM8K N=8 with Llama-3.1-8B-Instruct; this workspace reproduces the same procedure with Qwen2.5-1.5B-Instruct for budget/access reasons.",
-      "weight": 1.0,
+      "description": "Best-of-N answer selection on GSM8K: for each question the selector sees N of 64 fixed sampled responses from Qwen2.5-1.5B-Instruct (texts, extracted integer answers, and the generator's token-distribution statistics) and picks one; accuracy of the picked answer. N=8 is averaged over the 8 disjoint 8-response blocks of every question, N=64 uses all responses. Hidden test: 1,000 GSM8K test questions; visible train: the other 319. Paper numbers (Table 1, GSM8K, Llama-3.1-8B-Instruct, full GSM8K test, 5 repetitions) are not on this scale: the gym uses a smaller open generator, so absolute accuracies are lower; they are kept under _paper_table1_gsm8k_llama31_8b. results.selector_* hold the paper's self-certainty Borda accuracy at the best reported p (0.3).",
+      "weight": 0.5,
       "primary_metric": "accuracy",
       "metrics": {
         "accuracy": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Percent of selected GSM8K answers that match the independently loaded gold answer."
-        },
-        "valid_answer_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Diagnostic percent of selections whose selected candidate has an extractable numeric answer; excluded from aggregate scoring because the valid final artifact saturates it."
-        },
-        "selection_candidate_match_rate": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Diagnostic check that each emitted selection prediction matches the candidate chosen by its index; excluded from aggregate scoring because valid artifacts saturate it."
-        },
-        "disagreement_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Accuracy on examples where the candidate pool contains competing answer clusters rather than an obvious majority."
-        },
-        "mean_selected_self_certainty": {
-          "higher_is_better": true,
-          "coefficient": 0.0,
-          "description": "Legacy diagnostic emitted by the full evaluator; retained for schema compatibility but excluded from scoring because artifact values are unbounded."
-        },
-        "mean_selected_tokens": {
-          "higher_is_better": false,
-          "coefficient": -0.02,
-          "description": "Average token count of the selected candidate, retained as a weak verbosity constraint."
-        },
-        "accuracy_gain_vs_self_consistency": {
-          "higher_is_better": true,
-          "coefficient": 0.5,
-          "description": "Accuracy gain over answer-frequency voting using the same candidate pool and N value."
-        },
-        "accuracy_gain_vs_first_answer": {
-          "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Accuracy gain over taking the first valid sampled answer using the same candidate pool and N value."
+          "description": "Percent of instances whose picked response's final integer answer equals the GSM8K gold answer (answers extracted by the evaluator from the response text). A failed or invalid submission scores 0."
         }
       },
       "results": {
-        "first_answer_n8": {
-          "type": "baseline",
-          "accuracy": 82.08
-        },
-        "first_answer_n64": {
-          "type": "baseline",
-          "accuracy": 82.08
-        },
-        "perplexity_n8": {
-          "type": "baseline",
-          "accuracy": 87.01
-        },
-        "perplexity_n64": {
-          "type": "baseline",
-          "accuracy": 87.81
-        },
-        "self_consistency_n8": {
-          "type": "baseline",
-          "accuracy": 89.42
-        },
-        "self_consistency_n64": {
-          "type": "baseline",
-          "accuracy": 90.99
-        },
-        "self_certainty_n8": {
-          "type": "proposed",
-          "accuracy": 87.32
-        },
-        "self_certainty_n64": {
-          "type": "proposed",
-          "accuracy": 88.9
-        },
-        "borda_p0p3_n8": {
+        "selector_n8": {
           "type": "proposed",
           "accuracy": 89.57
         },
-        "borda_p0p3_n64": {
+        "selector_n64": {
           "type": "proposed",
           "accuracy": 91.07
-        },
-        "borda_p0p7_n8": {
-          "type": "proposed",
-          "accuracy": 89.51
-        },
-        "borda_p0p7_n64": {
-          "type": "proposed",
-          "accuracy": 91.04
-        },
-        "borda_p1p2_n8": {
-          "type": "proposed",
-          "accuracy": 89.51
-        },
-        "borda_p1p2_n64": {
-          "type": "proposed",
-          "accuracy": 90.95
         }
+      },
+      "_paper_table1_gsm8k_llama31_8b": {
+        "first_answer_n8": 82.08,
+        "first_answer_n64": 82.08,
+        "perplexity_n8": 87.01,
+        "perplexity_n64": 87.81,
+        "self_consistency_n8": 89.42,
+        "self_consistency_n64": 90.99,
+        "self_certainty_n8": 87.32,
+        "self_certainty_n64": 88.9,
+        "borda_p0p3_n8": 89.57,
+        "borda_p0p3_n64": 91.07,
+        "borda_p0p7_n8": 89.51,
+        "borda_p0p7_n64": 91.04,
+        "borda_p1p2_n8": 89.51,
+        "borda_p1p2_n64": 90.95
+      }
+    },
+    "gsm8k_qwen15b_confidence_only": {
+      "description": "Confidence-only Best-of-N selection on the same pool and budgets: the selector sees only the generator's token-distribution statistics of each response (no text, no answers), as in open-ended generation where answers cannot be compared or voted on. Accuracy of the picked response. The paper's corresponding numbers are its direct self-certainty selection (Table 1 'Self-certainty' row, GSM8K, Llama-3.1-8B-Instruct); not on this scale (smaller generator), kept under _paper_table1_gsm8k_llama31_8b.",
+      "weight": 0.5,
+      "primary_metric": "accuracy",
+      "metrics": {
+        "accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Percent of instances whose picked response's final integer answer equals the GSM8K gold answer (answers extracted by the evaluator from the hidden response text). A failed or invalid submission scores 0."
+        }
+      },
+      "results": {
+        "confidence_n8": {
+          "type": "proposed",
+          "accuracy": 87.32
+        },
+        "confidence_n64": {
+          "type": "proposed",
+          "accuracy": 88.9
+        }
+      },
+      "_paper_table1_gsm8k_llama31_8b": {
+        "self_certainty_n8": 87.32,
+        "self_certainty_n64": 88.9,
+        "perplexity_n8": 87.01,
+        "perplexity_n64": 87.81,
+        "first_answer_n8": 82.08,
+        "first_answer_n64": 82.08
       }
     }
   }

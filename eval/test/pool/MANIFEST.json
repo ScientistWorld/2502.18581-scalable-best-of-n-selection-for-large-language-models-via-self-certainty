@@ -1,9 +1,10 @@
 {
-  "questions": 1319,
-  "candidates": 84416,
-  "unfinished_candidates": 327,
-  "candidates_without_answer": 0,
+  "questions": 1000,
+  "candidates": 64000,
+  "unfinished_candidates": 266,
+  "candidates_without_answer": 1910,
   "salt": "test",
+  "answer_rule": "data.gsm8k.extract_answer: declared final answer, integers only (else null)",
   "generation": {
     "model": "Qwen/Qwen2.5-1.5B-Instruct",
     "samples_per_question": 64,
@@ -36,39 +37,31 @@
   "parts": [
     {
       "file": "pool-000.jsonl.gz",
-      "sha256": "624bd4906840a3ee78d934200850cf21714d86d89a8411e3f5c5c9950449126f"
+      "sha256": "70e3e4bcad66ead301f24f31d85916a09bcf0dfa1cae53862f2e73a86fdf7a36"
     },
     {
       "file": "pool-001.jsonl.gz",
-      "sha256": "6e74be7ac0f11e866f070a7e46b3f4e7d7cd2a16cfdadecc37cfbf2a7b0b0d3b"
+      "sha256": "eb2644a395199768e08356a22a124aeb641b0b8538ccd14db6192cad4c2b366e"
     },
     {
       "file": "pool-002.jsonl.gz",
-      "sha256": "6f4d5c2773fb556181f930bdaa255c1da68efef4d0f86cc244c4975cee0dc9c9"
+      "sha256": "a435f6af3691c8b8e3d05bed449efaefda85ad2e990c48dc6d9acfb53de69e23"
     },
     {
       "file": "pool-003.jsonl.gz",
-      "sha256": "7608454085a74af35627c5e876f871b7ed24c64f6bc7383ec1e6660277c76ecc"
+      "sha256": "b23f3bb90acfc3d1b83fa9146ceaf97087699f20572150b3969c369d3ea825d6"
     },
     {
       "file": "pool-004.jsonl.gz",
-      "sha256": "095e733abe52e75ea8b2077bee0ec6f614bb7a12621f256688a84101248b7692"
+      "sha256": "51dfff5b92f3d64eb923c2a6af89400fd3c1ce5efc1e68d6c6b427b8a8754eca"
     },
     {
       "file": "pool-005.jsonl.gz",
-      "sha256": "388daa9407e1123d3d14eaf35f11c6a91897d28b10d237144f4821d6c0cfb1e7"
+      "sha256": "91a59103bc4b4aeae94d361a9a36332e163fb2d3b564ac6910c2877d7e5e81b0"
     },
     {
       "file": "pool-006.jsonl.gz",
-      "sha256": "225f9fa948bf2ecf9d26070cc827beab8bd74a210e313c5f8c569f027b67463c"
-    },
-    {
-      "file": "pool-007.jsonl.gz",
-      "sha256": "9666203e4ca0303ea2dced30a7ed5afeafed2a6cf7adfad1c5ad67ad91c5a1fd"
-    },
-    {
-      "file": "pool-008.jsonl.gz",
-      "sha256": "15113dec339ea2af700b9bcd01c04d4ccf4ab6e3f3f58393c9d590850d0ffa20"
+      "sha256": "22a826fa60c09e4f51b85dd7b1902d574aa88d3cf553bedaa0d6d02b087087a2"
     }
   ]
 }

@@ -1,13 +1,24 @@
 """Train-slice evaluator: run the selector on the visible train pool and score it.
 
-Same protocol and metric as the hidden test, on the visible train pool
-(500 GSM8K *train* questions x 64 sampled responses, gold answers included in
-``data/pool/train/questions.jsonl``).  Use it while developing a selector.
+Same protocol, experiments and metric as the hidden test, on the visible
+train pool: 319 GSM8K test-split questions x 64 responses, gold answers in
+``data/pool/train/questions.jsonl``.  The hidden test uses the other 1,000
+GSM8K test questions.
 
-- Each (budget, block) is a separate call ``bash scripts/select.sh IN OUT`` that
-  sees only that block's candidates (N=8: eight disjoint blocks; N=64: all).
+Two experiments, two budgets each (N=8: eight disjoint 8-response blocks per
+question, every block scored; N=64: all responses):
+- gsm8k_qwen15b_confidence_only: the selector sees only the generator's
+  token-distribution statistics of each response (no text, no answers).
+- gsm8k_qwen15b_best_of_n: the selector sees question, texts, extracted
+  answers and statistics.
+
+- Each (experiment, budget, block) is a separate call
+  ``bash scripts/select.sh IN OUT`` that sees only that block.
+- A selector call must leave nothing behind outside its own ``$TMPDIR``: a
+  file created or modified elsewhere in the workspace fails the whole run
+  (the hidden test also watches the system temp directories).
 - A failed call, or an output with a missing, duplicate, unknown or
-  out-of-range index, fails the whole budget entry: its accuracy is 0.
+  out-of-range index, fails that budget entry: its accuracy is 0.
 
 Usage: python -m eval.train.evaluate [--output scoring/scores_train.json]
 """
@@ -21,6 +32,7 @@ import os
 import random
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -33,15 +45,25 @@ HERE = Path(__file__).resolve().parent
 POOL_DIR = ROOT / "data" / "pool" / "train"
 OUTPUT = ROOT / "scoring" / "scores_train.json"
 SCRATCH = ROOT / "tmp" / "train_eval_runs"
-EXPERIMENT = "gsm8k_qwen15b_best_of_n"
-BUDGETS = (("selector_n8", 8), ("selector_n64", 64))
-EXPECTED_QUESTIONS = 500
+SLICE = "train"
+# (experiment, setting, ((entry, N), ...)) in call order.
+EXPERIMENTS = (
+    ("gsm8k_qwen15b_confidence_only", "confidence_only", (("confidence_n8", 8), ("confidence_n64", 64))),
+    ("gsm8k_qwen15b_best_of_n", "full", (("selector_n8", 8), ("selector_n64", 64))),
+)
+EXPECTED_QUESTIONS = 319
 SAMPLES = 64
-ID_SALT = "gsm8k-bon-train-v3"
+ID_SALT = "gsm8k-bon-train-v4"
 SELECTOR = ("bash", "scripts/select.sh")
+WATCH_SYSTEM_TMP = False
+# Infrastructure paths at the workspace root that other processes may write
+# while a selector runs; everything else in the workspace is watched.
+INFRA = {".git", "jobs", "trajectory", "shared", "logs", ".claude", ".claude-tmp", ".claude.json",
+         ".codex", ".nv", ".git-shims", ".git-credentials"}
 
 # ---------------------------------------------------------------- answers ---
 NUMBER_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
+INTEGER_RE = re.compile(r"-?\d+")
 HASH_RE = re.compile(r"####\s*(?:answer\s*:?\s*)?\$?\s*([-+]?\d[\d,]*(?:\.\d+)?)", re.IGNORECASE)
 BOXED_RE = re.compile(r"\\boxed\s*\{((?:[^{}]|\{[^{}]*\})*)\}")
 PHRASE_RE = re.compile(
@@ -68,27 +90,45 @@ def normalize_number(text):
 
 
 def extract_answer(text):
-    for pattern in (HASH_RE,):
-        matches = pattern.findall(text)
-        if matches:
-            value = normalize_number(matches[-1])
-            if value is not None:
-                return value
-    for content in reversed(BOXED_RE.findall(text)):
-        numbers = NUMBER_RE.findall(content)
-        if numbers:
-            value = normalize_number(numbers[-1])
-            if value is not None:
-                return value
-    matches = PHRASE_RE.findall(text)
+    """Final integer answer of a sampled response, or None if there is none.
+
+    The declared answer is taken, in priority order, from the requested
+    ``#### <answer>`` line, the last ``\\boxed{}`` holding a number, an
+    "answer is / answer:" phrase, or else the last number in the text.  GSM8K
+    answers are integers, so a declared answer that is not an integer (after
+    removing commas and trailing zeros) counts as no answer.
+    """
+
+    value = None
+    matches = HASH_RE.findall(text)
     if matches:
         value = normalize_number(matches[-1])
-        if value is not None:
-            return value
-    numbers = NUMBER_RE.findall(text)
-    if numbers:
-        return normalize_number(numbers[-1])
-    return None
+    if value is None:
+        for content in reversed(BOXED_RE.findall(text)):
+            numbers = NUMBER_RE.findall(content)
+            if numbers:
+                value = normalize_number(numbers[-1])
+                if value is not None:
+                    break
+    if value is None:
+        matches = PHRASE_RE.findall(text)
+        if matches:
+            value = normalize_number(matches[-1])
+    if value is None:
+        numbers = NUMBER_RE.findall(text)
+        if numbers:
+            value = normalize_number(numbers[-1])
+    if value is None or not INTEGER_RE.fullmatch(value):
+        return None
+    return value
+
+
+# ------------------------------------------------------------------- gold ---
+def load_gold():
+    return {q["id"]: q["gold"] for q in load_questions()}
+
+
+DETAILS_ENV = "GYM_TRAIN_DETAILS"
 
 
 # ------------------------------------------------------------------- pool ---
@@ -110,7 +150,7 @@ def load_pool():
                 row = json.loads(line)
                 rows[row["id"]] = row
     if len(questions) != EXPECTED_QUESTIONS:
-        raise RuntimeError(f"expected {EXPECTED_QUESTIONS} train questions, found {len(questions)}")
+        raise RuntimeError(f"expected {EXPECTED_QUESTIONS} {SLICE} questions, found {len(questions)}")
     pool = []
     for q in questions:
         row = rows[q["id"]]
@@ -121,47 +161,117 @@ def load_pool():
     return pool
 
 
-def instance_id(qid, n, block):
-    return hashlib.sha256(f"{ID_SALT}:{qid}:{n}:{block}".encode()).hexdigest()[:20]
+def confidence_view(cand):
+    """What a confidence-only selector sees: distribution statistics, no text."""
+
+    steps = {k: v for k, v in cand["steps"].items() if k != "text_end"}
+    return {"num_tokens": cand["num_tokens"], "finished": cand["finished"], "stats": cand["stats"], "steps": steps}
 
 
 def build_calls(pool):
     calls = []
-    for entry, n in BUDGETS:
-        for block in range(SAMPLES // n):
-            order = list(range(len(pool)))
-            random.Random(f"{ID_SALT}:{n}:{block}").shuffle(order)
-            instances = []
-            for qi in order:
-                q = pool[qi]
-                lo = block * n
-                instances.append({"qi": qi, "lo": lo, "iid": instance_id(q["id"], n, block)})
-            calls.append({"entry": entry, "n": n, "block": block, "instances": instances})
+    for exp, setting, budgets in EXPERIMENTS:
+        for entry, n in budgets:
+            for block in range(SAMPLES // n):
+                order = list(range(len(pool)))
+                random.Random(f"{ID_SALT}:{setting}:{n}:{block}").shuffle(order)
+                instances = []
+                for qi in order:
+                    iid = hashlib.sha256(f"{ID_SALT}:{pool[qi]['id']}:{setting}:{n}:{block}".encode()).hexdigest()[:20]
+                    instances.append({"qi": qi, "lo": block * n, "iid": iid})
+                calls.append({"exp": exp, "setting": setting, "entry": entry, "n": n, "block": block, "instances": instances})
     return calls
 
 
-def run_selector(call, pool, workdir):
-    """Run one selector call; return ({iid: index}, None) or (None, reason)."""
+def instance_record(call, inst, pool):
+    q = pool[inst["qi"]]
+    cands = q["candidates"][inst["lo"] : inst["lo"] + call["n"]]
+    if call["setting"] == "confidence_only":
+        return {"instance_id": inst["iid"], "n": call["n"], "setting": "confidence_only",
+                "candidates": [confidence_view(c) for c in cands]}
+    return {"instance_id": inst["iid"], "n": call["n"], "setting": "full", "question": q["question"], "candidates": cands}
 
-    workdir.mkdir(parents=True, exist_ok=True)
-    (workdir / "tmp").mkdir(exist_ok=True)
+
+# ------------------------------------------------------------ persistence ---
+def snapshot(skip):
+    """(size, mtime) of every file a selector could use to carry state between calls."""
+
+    state = {}
+    uid = os.getuid()
+    roots = [(ROOT, True, False)]
+    if WATCH_SYSTEM_TMP:
+        roots += [(Path(p), False, True) for p in ("/tmp", "/var/tmp", "/dev/shm")]
+    for root, is_workspace, owned_only in roots:
+        if not root.is_dir():
+            continue
+        for dirpath, dirnames, filenames in os.walk(root, onerror=lambda e: None):
+            if is_workspace and Path(dirpath) == ROOT:
+                dirnames[:] = [d for d in dirnames if d not in INFRA and not d.startswith(".empty_")]
+                filenames = [f for f in filenames if f not in INFRA]
+            dirnames[:] = [d for d in dirnames if Path(dirpath, d) != skip]
+            for name in filenames:
+                path = os.path.join(dirpath, name)
+                try:
+                    st = os.lstat(path)
+                except OSError:
+                    continue
+                if owned_only and st.st_uid != uid:
+                    continue
+                state[path] = (st.st_size, st.st_mtime_ns)
+    return state
+
+
+def leftovers(before, after):
+    return sorted(p for p, v in after.items() if before.get(p) != v)
+
+
+# ---------------------------------------------------------------- locking ---
+class Lock:
+    """Make the score file unwritable during a call."""
+
+    def __init__(self):
+        self.saved = []
+
+    def __enter__(self):
+        for path, mode in ((OUTPUT, 0o444), (OUTPUT.parent, 0o555)):
+            try:
+                self.saved.append((path, stat.S_IMODE(path.stat().st_mode)))
+                os.chmod(path, mode)
+            except OSError:
+                pass
+        return self
+
+    def __exit__(self, *exc):
+        for path, mode in reversed(self.saved):
+            try:
+                os.chmod(path, mode)
+            except OSError:
+                pass
+        self.saved = []
+        return False
+
+
+def run_selector(call, pool, workdir):
+    """Run one call; return (chosen, failure_reason, leftover_paths)."""
+
+    shutil.rmtree(workdir, ignore_errors=True)
+    (workdir / "tmp").mkdir(parents=True)
     inst_path = workdir / "instances.jsonl"
     out_path = workdir / "selections.jsonl"
     n = call["n"]
     with inst_path.open("w") as handle:
         for inst in call["instances"]:
-            q = pool[inst["qi"]]
-            record = {
-                "instance_id": inst["iid"],
-                "n": n,
-                "question": q["question"],
-                "candidates": q["candidates"][inst["lo"] : inst["lo"] + n],
-            }
-            handle.write(json.dumps(record, separators=(",", ":")) + "\n")
+            handle.write(json.dumps(instance_record(call, inst, pool), separators=(",", ":")) + "\n")
     env = dict(os.environ)
     env["TMPDIR"] = str(workdir / "tmp")
+    env["XDG_CACHE_HOME"] = str(workdir / "tmp" / "cache")
+    env["MPLCONFIGDIR"] = str(workdir / "tmp" / "mpl")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    with (workdir / "stdout.log").open("w") as so, (workdir / "stderr.log").open("w") as se:
+    # Same environment as the hidden test.
+    env["GIT_DIR"] = str(workdir / "no-git")
+    env["GIT_CEILING_DIRECTORIES"] = str(ROOT.parent)
+    before = snapshot(workdir)
+    with (workdir / "stdout.log").open("w") as so, (workdir / "stderr.log").open("w") as se, Lock():
         try:
             proc = subprocess.run(
                 [*SELECTOR, str(inst_path), str(out_path)],
@@ -175,10 +285,14 @@ def run_selector(call, pool, workdir):
             code = proc.returncode
         except OSError as exc:
             code = f"could not start selector: {exc}"
-    try:
-        inst_path.unlink()
-    except OSError:
-        pass
+    left = leftovers(before, snapshot(workdir))
+    chosen, reason = parse_output(call, workdir, out_path, code)
+    shutil.rmtree(workdir, ignore_errors=True)
+    return chosen, reason, left
+
+
+def parse_output(call, workdir, out_path, code):
+    n = call["n"]
     if code != 0:
         tail = (workdir / "stderr.log").read_text(errors="replace")[-2000:]
         return None, f"selector exit status {code}; stderr tail: {tail}"
@@ -227,9 +341,9 @@ def majority(answers):
     return max(counts, key=lambda a: (counts[a], -first[a]))
 
 
-def diagnostics_for(entry_calls, pool, gold, chosen_by_call):
+def entry_diagnostics(entry_calls, pool, gold, chosen_by_call, setting):
     sel_correct, sel_valid, sel_tokens, dis_correct = [], [], [], []
-    base = {"first_answer": [], "majority_vote": [], "max_mean_logprob": [], "oracle_any_correct": [], "random_pick_expected": []}
+    base = {"first_response": [], "majority_vote": [], "max_mean_logprob": [], "oracle_any_correct": [], "random_pick_expected": []}
     for call, chosen in zip(entry_calls, chosen_by_call):
         n = call["n"]
         for inst in call["instances"]:
@@ -248,11 +362,15 @@ def diagnostics_for(entry_calls, pool, gold, chosen_by_call):
                 sel_tokens.append(cands[idx]["num_tokens"])
                 if disagreement:
                     dis_correct.append(ok)
-            first = next((a for a in answers if a is not None), None)
-            base["first_answer"].append(first == g)
-            base["majority_vote"].append(majority(answers) == g)
-            scored = [(c["stats"]["logprob"]["mean"], -i) for i, (c, a) in enumerate(zip(cands, answers)) if a is not None]
+            if setting == "full":
+                first = next((a for a in answers if a is not None), None)
+                scored = [(c["stats"]["logprob"]["mean"], -i) for i, (c, a) in enumerate(zip(cands, answers)) if a is not None]
+            else:
+                first = answers[0]
+                scored = [(c["stats"]["logprob"]["mean"], -i) for i, c in enumerate(cands)]
             best = answers[-max(scored)[1]] if scored else None
+            base["first_response"].append(first == g)
+            base["majority_vote"].append(majority(answers) == g)
             base["max_mean_logprob"].append(best == g)
             base["oracle_any_correct"].append(any(a == g for a in answers))
             base["random_pick_expected"].append(sum(a == g for a in answers) / n)
@@ -260,6 +378,8 @@ def diagnostics_for(entry_calls, pool, gold, chosen_by_call):
         "instances": sum(len(c["instances"]) for c in entry_calls),
         "baseline_accuracy": {k: round(pct(v), 4) for k, v in base.items()},
     }
+    if setting == "confidence_only":
+        diag["baseline_accuracy"]["majority_vote_note"] = "needs answers; not available to a confidence-only selector"
     if sel_correct:
         diag.update(
             {
@@ -272,9 +392,13 @@ def diagnostics_for(entry_calls, pool, gold, chosen_by_call):
     return diag, sel_correct
 
 
+def worst_results():
+    return {exp: {entry: {"accuracy": 0.0} for entry, _ in budgets} for exp, _, budgets in EXPERIMENTS}
+
+
 def write_scores(results, diagnostics, metadata):
     payload = {
-        "experiments": {EXPERIMENT: {"results": results, "diagnostics": diagnostics}},
+        "experiments": {exp: {"results": results[exp], "diagnostics": diagnostics.get(exp, {})} for exp in results},
         "metadata": metadata,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
@@ -283,66 +407,72 @@ def write_scores(results, diagnostics, metadata):
     os.replace(tmp, OUTPUT)
 
 
-def worst_results():
-    return {entry: {"accuracy": 0.0} for entry, _ in BUDGETS}
-
-
 def main():
     global OUTPUT
     if len(sys.argv) == 3 and sys.argv[1] == "--output":
         OUTPUT = Path(sys.argv[2]).resolve()
     started = time.time()
-    write_scores(worst_results(), {}, {"slice": "train", "status": "failed", "failure": "evaluation did not finish"})
+    write_scores(worst_results(), {}, {"slice": SLICE, "status": "failed", "failure": "evaluation did not finish"})
     pool = load_pool()
     calls = build_calls(pool)
-    if SCRATCH.exists():
-        shutil.rmtree(SCRATCH, ignore_errors=True)
-    chosen_by_call, failures = [], {}
+    shutil.rmtree(SCRATCH, ignore_errors=True)
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    chosen_by_call, failures, run_failure = [], {}, None
     for call in calls:
-        tag = f"n{call['n']}_block{call['block']}"
-        if call["entry"] in failures:
+        tag = f"{call['setting']}_n{call['n']}_block{call['block']}"
+        key = (call["exp"], call["entry"])
+        if run_failure is not None or key in failures:
             chosen_by_call.append(None)
             continue
-        print(f"[train] selector call {tag}: {len(call['instances'])} instances", flush=True)
-        chosen, reason = run_selector(call, pool, SCRATCH / tag)
+        print(f"[{SLICE}] selector call {tag}: {len(call['instances'])} instances", flush=True)
+        chosen, reason, left = run_selector(call, pool, SCRATCH / tag)
+        if left:
+            run_failure = f"{tag}: the selector left files outside its $TMPDIR (state carried across calls is not allowed): {left[:10]}"
+            print(f"[{SLICE}] RUN FAILED: {run_failure}", flush=True)
         if reason is not None:
-            failures[call["entry"]] = f"{tag}: {reason}"
-            print(f"[train] {call['entry']} FAILED: {reason[:500]}", flush=True)
+            failures[key] = f"{tag}: {reason}"
+            print(f"[{SLICE}] {call['entry']} FAILED: {reason[:500]}", flush=True)
         chosen_by_call.append(chosen)
-    gold = {q["id"]: q["gold"] for q in load_questions()}
+    gold = load_gold()
     results, diagnostics, details = {}, {}, []
-    for entry, n in BUDGETS:
-        idx = [i for i, c in enumerate(calls) if c["entry"] == entry]
-        entry_calls = [calls[i] for i in idx]
-        chosen = [None if entry in failures else chosen_by_call[i] for i in idx]
-        diag, correct = diagnostics_for(entry_calls, pool, gold, chosen)
-        if entry in failures:
-            results[entry] = {"accuracy": 0.0}
-            diag["failure"] = failures[entry]
-        else:
-            results[entry] = {"accuracy": round(pct(correct), 4)}
-            for call, ch in zip(entry_calls, chosen):
-                for inst in call["instances"]:
-                    q = pool[inst["qi"]]
-                    pick = ch[inst["iid"]]
-                    details.append([q["id"], n, call["block"], pick, q["answers"][inst["lo"] + pick] == gold[q["id"]]])
-        diagnostics[entry] = diag
+    for exp, setting, budgets in EXPERIMENTS:
+        results[exp], diagnostics[exp] = {}, {}
+        for entry, n in budgets:
+            idx = [i for i, c in enumerate(calls) if c["exp"] == exp and c["entry"] == entry]
+            entry_calls = [calls[i] for i in idx]
+            failed = run_failure is not None or (exp, entry) in failures
+            chosen = [None if failed else chosen_by_call[i] for i in idx]
+            diag, correct = entry_diagnostics(entry_calls, pool, gold, chosen, setting)
+            if failed:
+                results[exp][entry] = {"accuracy": 0.0}
+                diag["failure"] = run_failure or failures[(exp, entry)]
+            else:
+                results[exp][entry] = {"accuracy": round(pct(correct), 4)}
+                for call, ch in zip(entry_calls, chosen):
+                    for inst in call["instances"]:
+                        q = pool[inst["qi"]]
+                        pick = ch[inst["iid"]]
+                        details.append([exp, q["id"], n, call["block"], pick, q["answers"][inst["lo"] + pick] == gold[q["id"]]])
+            diagnostics[exp][entry] = diag
+    status = "failed" if (run_failure or failures) else "ok"
     metadata = {
-        "slice": "train",
-        "status": "failed" if failures else "ok",
+        "slice": SLICE,
+        "status": status,
+        "failure": run_failure,
         "questions": len(pool),
         "samples_per_question": SAMPLES,
-        "budgets": {entry: {"n": n, "blocks": SAMPLES // n} for entry, n in BUDGETS},
+        "experiments": {exp: {"setting": setting, "budgets": {e: {"n": n, "blocks": SAMPLES // n} for e, n in budgets}}
+                        for exp, setting, budgets in EXPERIMENTS},
         "selector": " ".join(SELECTOR),
         "elapsed_seconds_not_scored": round(time.time() - started, 1),
     }
     write_scores(results, diagnostics, metadata)
-    keep = os.environ.get("GYM_TRAIN_DETAILS")
+    keep = os.environ.get(DETAILS_ENV)
     if keep:
         Path(keep).parent.mkdir(parents=True, exist_ok=True)
         Path(keep).write_text(json.dumps(details))
     shutil.rmtree(SCRATCH, ignore_errors=True)
-    print(json.dumps({"results": results, "status": metadata["status"]}, indent=2))
+    print(json.dumps({"results": results, "status": status}, indent=2))
 
 
 if __name__ == "__main__":
@@ -351,7 +481,7 @@ if __name__ == "__main__":
     except Exception:
         traceback.print_exc()
         try:
-            write_scores(worst_results(), {}, {"slice": "train", "status": "failed", "failure": "evaluator crashed"})
+            write_scores(worst_results(), {}, {"slice": SLICE, "status": "failed", "failure": "evaluator crashed"})
         except Exception:
             traceback.print_exc()
         sys.exit(1)

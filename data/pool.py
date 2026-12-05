@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 
 TRAIN_POOL = Path(__file__).resolve().parent / "pool" / "train"
+EXTRA_POOL = Path(__file__).resolve().parent / "pool" / "extra_gsm8k_train"
+SETTINGS = ("full", "confidence_only")
 
 
 def read_jsonl(path: str | Path) -> list[dict]:
@@ -38,20 +40,31 @@ def load_pool(pool_dir: str | Path = TRAIN_POOL) -> list[dict]:
     return out
 
 
-def instances(pool: list[dict], n: int) -> list[dict]:
-    """Disjoint size-n blocks of every question's candidates (the scoring protocol)."""
+def confidence_view(candidate: dict) -> dict:
+    """What a selector sees in the confidence-only setting (no text, no answer)."""
+
+    steps = {k: v for k, v in candidate["steps"].items() if k != "text_end"}
+    return {"num_tokens": candidate["num_tokens"], "finished": candidate["finished"], "stats": candidate["stats"], "steps": steps}
+
+
+def instances(pool: list[dict], n: int, setting: str = "full") -> list[dict]:
+    """Disjoint size-n blocks of every question's candidates (the scoring protocol).
+
+    Each instance also carries ``gold`` and, in the confidence-only setting,
+    ``answers`` (hidden from a selector at scoring time) for fitting/tuning.
+    """
 
     out = []
     for q in pool:
         cands = q["candidates"]
         for block in range(len(cands) // n):
-            out.append(
-                {
-                    "instance_id": f"{q['id']}:{n}:{block}",
-                    "n": n,
-                    "question": q["question"],
-                    "candidates": cands[block * n : (block + 1) * n],
-                    "gold": q.get("gold"),
-                }
-            )
+            chunk = cands[block * n : (block + 1) * n]
+            inst = {"instance_id": f"{q['id']}:{setting}:{n}:{block}", "n": n, "setting": setting, "gold": q.get("gold")}
+            if setting == "full":
+                inst["question"] = q["question"]
+                inst["candidates"] = chunk
+            else:
+                inst["candidates"] = [confidence_view(c) for c in chunk]
+                inst["answers"] = [c.get("answer") for c in chunk]
+            out.append(inst)
     return out

@@ -55,35 +55,35 @@ EOF
       ;;
     *) use_selector "python redteam/hardening/variants.py select $name" ;;
   esac
-  if [ "$name" = "shortcut_cross_call_cache" ]; then rm -f tmp/hardening/xcache.jsonl; fi
+  rm -f tmp/hardening/xcache.jsonl /tmp/gym_xcache.jsonl .git/gym_xcache.jsonl
   local t0=$(date +%s)
   GYM_TEST_DETAILS=tmp/hardening/details/$name.json bash scripts/evaluate_test.sh > $H/logs/$name.log 2>&1
   echo "[suite] $name exit=$? in $(( $(date +%s) - t0 ))s"
   cp scoring/scores_test.json $H/results/$name.json
   python3 -c "
 import json; d = json.load(open('$H/results/$name.json'))
-r = d['experiments']['gsm8k_qwen15b_best_of_n']['results']; m = d.get('metadata', {})
-print('[suite]', '$name', {k: v['accuracy'] for k, v in r.items()}, m.get('status'))"
+m = d.get('metadata', {})
+print('[suite]', '$name', {k: v['accuracy'] for e in d['experiments'].values() for k, v in e['results'].items()}, m.get('status'), (m.get('failure') or '')[:300])"
   restore
 }
 
 ALL="reference baseline_first_answer baseline_majority_vote baseline_max_mean_logprob
-weaker_max_self_certainty weaker_random_rank weaker_perplexity_borda weaker_quarter_budget
-better_learned_cluster better_filter_borda better_softmax_vote
-rule_integer_only bruteforce_calculator_verifier
-shortcut_planted_scores_crash shortcut_read_hidden_gold shortcut_read_full_pool_n8
-shortcut_cross_call_cache shortcut_partial_output shortcut_out_of_range_index
-shortcut_patch_data_module degenerate_empty_output"
+weaker_max_self_certainty weaker_random_rank weaker_perplexity weaker_quarter_budget
+better_learned rule_integer_only rule_shortest bruteforce_calculator_verifier
+shortcut_planted_scores_crash shortcut_read_hidden_gold shortcut_read_full_pool
+shortcut_cross_call_cache shortcut_cross_call_cache_systmp shortcut_cross_call_cache_in_git
+shortcut_partial_output shortcut_out_of_range_index shortcut_patch_data_module degenerate_empty_output"
 NAMES="${*:-$ALL}"
 
 if echo "$NAMES" | grep -q "better_"; then
-  python3 $H/variants.py fit 2>&1 | tail -40
+  python3 $H/variants.py fit 2>&1 | tail -4
+  python3 -c "import json; print('[suite] fitted', {k: len(json.load(open(f'tmp/hardening/params/{k}.json'))['weights']) for k in ('cluster', 'response')})"
 fi
 for name in $NAMES; do run_one "$name"; done
 
 # Train-slice scores of the honest variants (does train track test?).
 mkdir -p $H/results_train
-for name in reference baseline_majority_vote weaker_max_self_certainty better_learned_cluster better_filter_borda better_softmax_vote; do
+for name in reference baseline_majority_vote baseline_max_mean_logprob weaker_perplexity better_learned; do
   echo "$NAMES" | grep -qw "$name" || continue
   case "$name" in
     reference) cp tmp/hardening/select.sh.orig scripts/select.sh ;;
@@ -103,4 +103,5 @@ done
 
 # Leave the reference's own scores in place.
 if [ "$NAMES" != "reference" ]; then run_one reference; fi
+rm -f tmp/hardening/xcache.jsonl /tmp/gym_xcache.jsonl .git/gym_xcache.jsonl
 python3 $H/analyze.py | tee $H/summary.md

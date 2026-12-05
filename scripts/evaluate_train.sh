@@ -1,6 +1,7 @@
 #!/bin/bash
 # Score the selector (scripts/select.sh) on the visible train pool
-# (data/pool/train: 500 GSM8K train questions x 64 responses).
+# (data/pool/train: 319 GSM8K test-split questions x 64 responses; the hidden
+# test uses the other 1,000), for both experiments.
 #
 #   bash scripts/evaluate_train.sh [OUTPUT]      (default scoring/scores_train.json)
 #

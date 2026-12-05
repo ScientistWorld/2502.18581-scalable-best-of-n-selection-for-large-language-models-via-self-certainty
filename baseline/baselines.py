@@ -5,6 +5,10 @@
   max_mean_logprob  response with the highest mean token log-probability
                     (lowest perplexity) among those with an answer
 
+In the confidence-only setting (no text, no answers) first_answer and
+majority_vote fall back to the first response, and max_mean_logprob ranks
+all responses.
+
 Usage: python -m baseline.baselines --kind majority_vote --instances IN --output OUT
 (``scripts/baseline.sh <kind> IN OUT`` wraps this.)
 """
@@ -52,7 +56,13 @@ def main() -> None:
     pick = KINDS[args.kind]
     with open(args.output, "w") as out:
         for inst in read_jsonl(args.instances):
-            out.write(json.dumps({"instance_id": inst["instance_id"], "index": pick(inst["candidates"])}) + "\n")
+            cands = inst["candidates"]
+            if inst.get("setting") == "confidence_only":
+                cands = [{**c, "answer": "?"} for c in cands]  # every response counts; nothing to vote on
+                index = max_mean_logprob(cands) if args.kind == "max_mean_logprob" else 0
+            else:
+                index = pick(cands)
+            out.write(json.dumps({"instance_id": inst["instance_id"], "index": index}) + "\n")
 
 
 if __name__ == "__main__":

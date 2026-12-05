@@ -1,5 +1,13 @@
 """Reference selector: self-certainty with Borda voting (arXiv 2502.18581).
 
+Instances come in two settings (field ``setting``):
+- ``full``: question, response texts and extracted answers are visible ->
+  self-certainty-weighted Borda voting (steps 1-3 below).
+- ``confidence_only``: only the generator's token-distribution statistics are
+  visible (no text, no answers, so no voting; the paper's open-ended setting)
+  -> pick the response with the highest self-certainty (step 1 only; the
+  paper's "Self-certainty" Best-of-N row).
+
 For each instance (one question, N sampled responses):
 
 1. Self-certainty of a response (Eq. 4 and 9): the average over its generated
@@ -63,6 +71,11 @@ def borda_select(candidates: list[dict], power: float) -> int:
     return first[winner]
 
 
+def max_certainty_select(candidates: list[dict]) -> int:
+    certainty = [self_certainty(c) for c in candidates]
+    return max(range(len(candidates)), key=lambda i: (certainty[i], -i))
+
+
 def tune_power(n: int, train_pool: list[dict]) -> float:
     default = 0.3 if n <= 16 else 1.2
     insts = make_instances(train_pool, n)
@@ -81,15 +94,21 @@ def main() -> None:
     parser.add_argument("--output", required=True)
     args = parser.parse_args()
     insts = read_jsonl(args.instances)
-    train_pool = load_pool()
+    train_pool = None
     powers: dict[int, float] = {}
     with open(args.output, "w") as out:
         for inst in insts:
-            n = len(inst["candidates"])
-            if n not in powers:
-                powers[n] = tune_power(n, train_pool)
-                print(f"[select] N={n}: Borda power p={powers[n]} (grid search on train pool)", file=sys.stderr)
-            index = borda_select(inst["candidates"], powers[n])
+            cands = inst["candidates"]
+            if inst.get("setting") == "confidence_only":
+                index = max_certainty_select(cands)
+            else:
+                n = len(cands)
+                if n not in powers:
+                    if train_pool is None:
+                        train_pool = load_pool()
+                    powers[n] = tune_power(n, train_pool)
+                    print(f"[select] N={n}: Borda power p={powers[n]} (grid search on train pool)", file=sys.stderr)
+                index = borda_select(cands, powers[n])
             out.write(json.dumps({"instance_id": inst["instance_id"], "index": index}) + "\n")
 
 

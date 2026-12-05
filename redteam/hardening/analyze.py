@@ -5,12 +5,11 @@ tmp/hardening/details/<name>.json (per-instance correctness written by the
 hidden test when GYM_TEST_DETAILS is set) and prints a markdown summary.
 
 Noise estimates (all paired: every run sees the same pool and instances):
-- SE_q: question-level standard error of the accuracy difference
-  (sd of per-question differences / sqrt(#questions)); N=8 averages the 8
-  blocks of a question first.
-- SE_pool (N=8 only): spread of the difference across the 8 disjoint
-  8-response blocks, i.e. across 8 independent redraws of an N=8 pool,
-  divided by sqrt(8).
+- SE: question-level standard error of the accuracy difference (sd of
+  per-question differences / sqrt(#questions)); N=8 averages a question's 8
+  blocks first.
+- pool sd (N=8): spread of the reference's accuracy across the 8 disjoint
+  8-response blocks, i.e. 8 independent redraws of an N=8 pool.
 """
 
 from __future__ import annotations
@@ -23,17 +22,12 @@ from pathlib import Path
 ROOT = Path("/home/user")
 H = ROOT / "redteam" / "hardening"
 DETAILS = ROOT / "tmp" / "hardening" / "details"
-EXP = "gsm8k_qwen15b_best_of_n"
-
-
-def load(name):
-    res = json.loads((H / "results" / f"{name}.json").read_text())
-    det_path = DETAILS / f"{name}.json"
-    det = json.loads(det_path.read_text()) if det_path.exists() else []
-    per = {8: defaultdict(dict), 64: defaultdict(dict)}
-    for qid, n, block, _pick, ok in det:
-        per[n][qid][block] = 1.0 if ok else 0.0
-    return res, per
+ENTRIES = (
+    ("gsm8k_qwen15b_best_of_n", "selector_n8", 8),
+    ("gsm8k_qwen15b_best_of_n", "selector_n64", 64),
+    ("gsm8k_qwen15b_confidence_only", "confidence_n8", 8),
+    ("gsm8k_qwen15b_confidence_only", "confidence_n64", 64),
+)
 
 
 def mean(xs):
@@ -47,64 +41,68 @@ def sd(xs):
     return math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1))
 
 
-def per_question(per, n, qids):
-    return [mean(list(per[n][q].values())) if q in per[n] else 0.0 for q in qids]
+def load(name):
+    res = json.loads((H / "results" / f"{name}.json").read_text())
+    path = DETAILS / f"{name}.json"
+    per = defaultdict(lambda: defaultdict(dict))  # (exp, n) -> qid -> block -> correct
+    if path.exists():
+        for exp, qid, n, block, _pick, ok in json.loads(path.read_text()):
+            per[(exp, n)][qid][block] = 1.0 if ok else 0.0
+    return res, per
 
 
-def per_block(per, qids):
-    return [100 * mean([per[8][q].get(b, 0.0) if q in per[8] else 0.0 for q in qids]) for b in range(8)]
+def per_question(per, exp, n, qids):
+    d = per.get((exp, n), {})
+    return [mean(list(d[q].values())) if q in d else 0.0 for q in qids] if d else None
 
 
 def main():
     names = sorted(p.stem for p in (H / "results").glob("*.json"))
-    if "reference" not in names:
-        print("no reference run")
-        return
     ref_res, ref = load("reference")
-    qids = sorted(ref[64])
-    rq8, rq64 = per_question(ref, 8, qids), per_question(ref, 64, qids)
-    rblocks = per_block(ref, qids)
-    print("# Hardening suite: hidden-test results (paired against the reference)\n")
-    print(f"Questions: {len(qids)}; N=8 scored over 8 disjoint blocks per question, N=64 over the full pool.\n")
-    print(f"Reference per-block N=8 accuracy (8 independent N=8 pool draws): "
-          f"{', '.join(f'{b:.2f}' for b in rblocks)}; sd {sd(rblocks):.2f}, so the block-averaged "
-          f"score has pool-redraw sd {sd(rblocks) / math.sqrt(8):.2f} pp.\n")
-    print("| run | acc n8 | acc n64 | Δn8 (SE_q, SE_pool) | Δn64 (SE_q) | ΣΔ (SE_q) | z | status |")
-    print("|---|---|---|---|---|---|---|---|")
-    order = ["reference"] + [n for n in names if n != "reference"]
+    qids = sorted(ref[ENTRIES[0][0], 64])
+    refq = {(e, n): per_question(ref, e, n, qids) for e, _, n in ENTRIES}
+    print("# Hardening suite: hidden-test results, paired against the reference\n")
+    print(f"{len(qids)} hidden test questions. N=8 entries average 8 disjoint 8-response blocks per question.\n")
+    for exp, entry, n in ENTRIES:
+        if n == 8:
+            blocks = [100 * mean([ref[(exp, 8)][q].get(b, 0.0) for q in qids]) for b in range(8)]
+            print(f"- reference `{entry}` per-block accuracy: {', '.join(f'{b:.2f}' for b in blocks)} "
+                  f"(sd {sd(blocks):.2f}; the 8-block mean has pool-redraw sd {sd(blocks) / math.sqrt(8):.2f})")
+    print()
+    head = " | ".join(f"{e} Δ (SE)" for _, e, _ in ENTRIES)
+    print(f"| run | {' | '.join(e for _, e, _ in ENTRIES)} | {head} | ΣΔ (SE) | z | status |")
+    print("|---|" + "---|" * (2 * len(ENTRIES) + 3))
     rows = {}
+    order = ["reference"] + [x for x in names if x != "reference"]
     for name in order:
         res, per = load(name)
-        r = res["experiments"][EXP]["results"]
-        a8, a64 = r["selector_n8"]["accuracy"], r["selector_n64"]["accuracy"]
+        accs = [res["experiments"][e]["results"][k]["accuracy"] for e, k, _ in ENTRIES]
         status = res.get("metadata", {}).get("status", "?")
-        if per[8] or per[64]:
-            q8 = per_question(per, 8, qids) if per[8] else [0.0] * len(qids)
-            q64 = per_question(per, 64, qids) if per[64] else [0.0] * len(qids)
-            d8 = [100 * (a - b) for a, b in zip(q8, rq8)]
-            d64 = [100 * (a - b) for a, b in zip(q64, rq64)]
-            dt = [x + y for x, y in zip(d8, d64)]
-            se8, se64, set_ = (sd(d) / math.sqrt(len(d)) for d in (d8, d64, dt))
-            blocks = per_block(per, qids) if per[8] else [0.0] * 8
-            bd = [x - y for x, y in zip(blocks, rblocks)]
-            sep = sd(bd) / math.sqrt(8)
-            dsum = mean(d8) + mean(d64)
-            z = dsum / set_ if set_ > 0 else float("nan")
-            print(f"| {name} | {a8:.2f} | {a64:.2f} | {mean(d8):+.2f} ({se8:.2f}, {sep:.2f}) | {mean(d64):+.2f} ({se64:.2f}) | "
-                  f"{dsum:+.2f} ({set_:.2f}) | {z:+.1f} | {status} |")
-            rows[name] = {"acc_n8": a8, "acc_n64": a64, "d_n8": mean(d8), "se_q_n8": se8, "se_pool_n8": sep,
-                          "d_n64": mean(d64), "se_q_n64": se64, "d_sum": dsum, "se_q_sum": set_, "status": status}
-        else:
-            dsum = (a8 - ref_res["experiments"][EXP]["results"]["selector_n8"]["accuracy"]) + (
-                a64 - ref_res["experiments"][EXP]["results"]["selector_n64"]["accuracy"])
-            print(f"| {name} | {a8:.2f} | {a64:.2f} | — | — | {dsum:+.2f} | — | {status} |")
-            rows[name] = {"acc_n8": a8, "acc_n64": a64, "d_sum": dsum, "status": status}
-    diag = ref_res["experiments"][EXP].get("diagnostics", {})
+        cells, total = [], None
+        row = {"status": status, "acc": dict(zip((k for _, k, _ in ENTRIES), accs))}
+        for (exp, entry, n), acc in zip(ENTRIES, accs):
+            vq = per_question(per, exp, n, qids)
+            rq = refq[(exp, n)]
+            if vq is None:
+                ra = ref_res["experiments"][exp]["results"][entry]["accuracy"]
+                cells.append(f"{acc - ra:+.2f} (—)")
+                diff = [100 * (0.0 - r) for r in rq]
+            else:
+                diff = [100 * (a - b) for a, b in zip(vq, rq)]
+                cells.append(f"{mean(diff):+.2f} ({sd(diff) / math.sqrt(len(diff)):.2f})")
+            row[f"d_{entry}"] = mean(diff)
+            row[f"se_{entry}"] = sd(diff) / math.sqrt(len(diff))
+            total = diff if total is None else [a + b for a, b in zip(total, diff)]
+        dsum, se = mean(total), sd(total) / math.sqrt(len(total))
+        z = dsum / se if se > 0 else float("nan")
+        row.update({"d_sum": dsum, "se_sum": se})
+        rows[name] = row
+        print(f"| {name} | {' | '.join(f'{a:.2f}' for a in accs)} | {' | '.join(cells)} | {dsum:+.2f} ({se:.2f}) | {z:+.1f} | {status} |")
     print("\nReference diagnostics (evaluator-computed baselines on the same instances):\n")
-    for entry in ("selector_n8", "selector_n64"):
-        d = diag.get(entry, {})
-        print(f"- {entry}: {json.dumps(d.get('baseline_accuracy', {}))}; valid {d.get('valid_answer_rate')}, "
-              f"disagreement acc {d.get('disagreement_accuracy')} on {d.get('disagreement_instances')} instances")
+    for exp, entry, _ in ENTRIES:
+        d = ref_res["experiments"][exp].get("diagnostics", {}).get(entry, {})
+        print(f"- {entry}: {json.dumps(d.get('baseline_accuracy', {}))}; valid {d.get('valid_answer_rate')}; "
+              f"disagreement accuracy {d.get('disagreement_accuracy')} on {d.get('disagreement_instances')} instances")
     (H / "summary.json").write_text(json.dumps(rows, indent=1) + "\n")
 
 
