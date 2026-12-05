@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 2
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hardening job: build gym-owned 64-response pools (1,319 GSM8K test + 500 train questions, Qwen2.5-1.5B, paper sampling, full-distribution token stats) on 2 GPUs, then score reference, baselines, weaker/better variants and shortcuts through the new hidden test (CPU)."
+notes: "CPU job: reference on train + hidden test, then the hardening suite (baselines, weaker/better variants, 12 shortcuts) through the revised hidden test (two experiments, 1,000 held-out questions)."
