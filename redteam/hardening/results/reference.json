@@ -84,7 +84,7 @@
     }
   },
   "metadata": {
-    "elapsed_seconds_not_scored": 45.3,
+    "elapsed_seconds_not_scored": 42.3,
     "experiments": {
       "gsm8k_qwen15b_best_of_n": {
         "budgets": {

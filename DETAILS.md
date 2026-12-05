@@ -3,35 +3,55 @@
 - **Paper ID:** 2502.18581
 - **Title:** Scalable Best-of-N Selection for Large Language Models via Self-Certainty
 - **Domain:** Large Language Models / Test-Time Reasoning
-- **TL;DR:** The paper selects better sampled LLM responses by scoring how peaked the model's own token distributions are, then using that score directly or as a rank weight in answer voting.
+- **TL;DR:** Pick better sampled LLM responses by scoring how peaked the model's own token distributions are, either directly or as a rank weight in answer voting.
 
 ## Short Summary
 
-Best-of-N sampling can improve LLM reasoning, but reward models are expensive and majority voting is limited to tasks with comparable final answers. This paper proposes self-certainty, an internal confidence score computed from the model's next-token probability distributions during generation. For math-style tasks, the score is combined with Borda voting over extracted answers. The reported results show improved GSM8K, MATH, LiveBench-Math, and CRUXEval-O selection accuracy versus first-answer, perplexity, and self-consistency baselines.
+Best-of-N sampling improves LLM reasoning, but reward models are expensive and majority voting needs comparable final answers. The paper proposes self-certainty, the average KL divergence of the model's next-token distributions from uniform, as an internal confidence score. For math-style tasks it combines the score with Borda voting over extracted answers. It reports gains over first-answer, perplexity and self-consistency baselines on GSM8K, MATH, LiveBench-Math and CRUXEval-O, plus generalization to code generation.
+
+## This Gym
+
+- **Generator and pools:** Qwen2.5-1.5B-Instruct instead of the paper's Llama-3.1-8B-Instruct. Fixed pools of 64 responses per GSM8K question.
+- **Split:** a hidden test of 1,000 GSM8K test questions; the other 319 are visible.
+- **Two experiments:** full Best-of-N selection, and confidence-only selection (no text or answers visible). Each is scored at N=8 and N=64.
 
 ## Key Results
 
-- On GSM8K with Llama-3.1-8B-Instruct at `N=8`, Table 1 reports 89.57% accuracy for Borda voting with `p=0.3` versus 89.42% for self-consistency and 87.01% for perplexity selection.
-- On MATH at `N=64`, Table 1 reports 64.10% accuracy for Borda voting with `p=1.2` versus 63.40% for self-consistency.
-- Direct self-certainty selection improves over first-answer and perplexity on several reported settings, while Borda voting gives the strongest fixed-answer results.
-
----
+| | paper (Llama-3.1-8B-Instruct, GSM8K) | this gym (hidden test) |
+|---|---|---|
+| Borda vs self-consistency, N=8 | 89.57 vs 89.42 | 81.04 vs 80.68 |
+| Borda vs self-consistency, N=64 | 91.07 vs 90.99 | 84.10 vs 83.90 |
+| Self-certainty vs perplexity, N=8 | 87.32 vs 87.01 | 74.53 vs 73.21 |
+| Self-certainty vs perplexity, N=64 | 88.90 vs 87.81 | 74.40 vs 70.90 |
+| Self-certainty vs first answer, N=8 | 87.32 vs 82.08 | 74.53 vs 70.38 |
 
 # Problem Definition
 
 ## Research Question
 
-How can an LLM choose the best answer from multiple sampled responses at test time without training or running an external reward model?
+Given several responses sampled from a language model for the same reasoning problem, how can one pick a good one using only what the generator itself provides? That means no trained reward model or verifier, no external tools, and no extra generation.
 
 ## Why It Matters
 
-Best-of-N sampling can improve reasoning accuracy, but expensive reward models and answer-only voting are not always practical. A good selector should improve accuracy over a single sampled answer, scale with more candidates, and remain usable on fixed-answer reasoning tasks where final answers can be checked.
+Best-of-N sampling raises reasoning accuracy, but the usual selectors have costs:
+- Reward models are expensive and brittle.
+- Majority voting over final answers needs answers that can be compared exactly, so it does not carry over to open-ended outputs.
+
+A selector that reads the generator's own signals is cheap. It applies wherever the generator's output distribution is available, and it should keep improving as more samples are drawn.
+
+## Setting in This Gym
+
+- **Task:** GSM8K grade-school math problems; the answers are integers.
+- **Generator:** Qwen2.5-1.5B-Instruct. It produced a fixed pool of 64 chain-of-thought responses per question (temperature 0.6, top-p 0.9).
+- **Inputs:** for every response the pool stores its text and extracted answer, plus statistics of the generator's full next-token distribution at every generated token (summaries and per-reasoning-step means). The schema is in `data/pool/README.md`.
+- **Output:** a selector receives N responses for a question (N = 8 or 64) and returns the index of the one it picks.
+- **Two settings:**
+  - Everything visible: question, texts, answers, statistics.
+  - Confidence only: the generator's statistics only, with no text and no answers. This stands in for open-ended tasks where answers cannot be compared.
 
 ## Success Criteria
 
-A successful system generates multiple candidate responses for each problem, selects one candidate under a fixed sample budget, and achieves higher answer accuracy than simple baselines such as the first valid sampled answer, average log-probability/perplexity selection, and majority voting. It should report invalid-answer rate and use the same generated candidate pool for every selector.
-
----
+A better selector picks correct responses more often than first-sample, perplexity and majority-vote style baselines on held-out questions it has never seen. It must stay within the sample budget N of each instance, and it should improve as N grows from 8 to 64.
 
 # Paper's Method
 
@@ -41,36 +61,79 @@ The paper introduces self-certainty, a reward-free confidence score for LLM gene
 
 ## Approach
 
-For each generated token position, the method looks at the model's full next-token probability distribution and measures how far that distribution is from uniform using a KL-divergence-style score. The sentence score is the average token score:
+At each generated token position the method takes the model's full next-token distribution and measures how far it is from uniform, using KL(U ‖ p). A response's self-certainty is the average of these token scores (Eq. 9):
 
-`SC = -(1 / nV) * sum_i sum_j log(V * p_ij)`.
+`SC = -(1 / nV) * sum_i sum_j log(V * p_ij)`
 
-For fixed-answer tasks, the method ranks all sampled responses by self-certainty and assigns each response a rank-based vote `(N - rank + 1)^p` to its extracted final answer. The answer with the largest accumulated vote is selected. Setting `p=0` recovers ordinary majority voting; larger `p` gives more influence to higher-certainty responses.
+In this gym that is the token-weighted mean of the per-step `kl_uniform` values stored in the pool (`stats.kl_uniform.mean`).
+
+The method selects in one of two ways:
+- **Direct selection** (open-ended tasks): pick the response with the highest self-certainty.
+- **Borda voting** (tasks with comparable final answers):
+  - Rank all N responses by self-certainty.
+  - Give the response at rank r the vote `(N - r + 1)^p` for its extracted answer; responses without an answer cast no vote.
+  - Pick the answer with the largest total.
+  - `p = 0` is majority voting, and a large `p` approaches direct selection. The paper recommends grid-searching `p` on a small labeled set.
+
+The reference selector (`method/select.py`) does Borda voting in the `full` setting, with `p` grid-searched per N on the train pool over {0.3, 0.5, 0.7, 1.2, 2.0}. In the `confidence_only` setting, where answers are not visible, it uses direct selection.
 
 ## Main Claims
 
-- Primary: self-certainty is an efficient internal quality signal for Best-of-N selection and improves over first-answer and perplexity-based selection.
-- Primary: self-certainty-weighted Borda voting improves over ordinary self-consistency on fixed-answer reasoning tasks.
-- Secondary: the same confidence signal scales with larger `N`, is less biased by response length than common probability scores, and generalizes to open-ended code generation where exact answer voting is not applicable.
-
----
+- **Primary:** self-certainty is an efficient internal quality signal. It beats first-answer and perplexity-based selection and holds up as N grows, while other measures plateau or decline.
+- **Primary:** self-certainty-weighted Borda voting improves over plain self-consistency on fixed-answer reasoning tasks.
+- **Secondary:** self-certainty is less biased by response length, and it generalizes to open-ended generation where answer voting is not applicable.
+- **Stated limitations:**
+  - Self-certainty alone underperforms self-consistency on fixed-answer tasks.
+  - It can be distorted by samples with artificially high confidence.
+  - The simple token average and power-law votes leave room for better aggregation and learned vote weighting.
 
 # Evaluation
 
-## Metrics
+## What You Submit
 
-- **Accuracy**: percentage of selected final answers that match the GSM8K gold answer after numeric normalization. Higher is better.
-- **Valid answer rate**: percentage of selected outputs with an extractable numeric answer. Higher is better.
-- **Mean selected tokens**: average length of the selected response. This is a constraint metric to discourage gains from simply selecting verbose outputs. Lower is better when accuracy is tied.
-- **Selection gains**: accuracy difference versus answer-frequency voting or first valid sampled answer, computed from the same candidate pool. Higher is better.
+A selector behind `scripts/select.sh INSTANCES.jsonl OUTPUT.jsonl`:
+- **Input:** one instance per line, `{"instance_id", "n", "setting", ["question"], "candidates"}`.
+- **Output:** one line per instance, `{"instance_id": ..., "index": i}` with `0 <= i < n`.
 
-## Baselines and Targets
+The evaluators call the script once for every (setting, budget, block), and each call sees only that block's responses. Other rules:
+- The selector must be stateless across calls: write scratch files only under `$TMPDIR`, which is deleted after each call.
+- A call that leaves any other file behind fails the whole run.
+- Missing, duplicate, unknown or out-of-range indices, or a non-zero exit, fail that budget entry (accuracy 0).
 
-The paper reports GSM8K Best-of-N accuracy for several same-pool selection strategies at multiple sample budgets. These values are recorded in `scoring/reference.json`.
+## Metric
 
-## Evaluation Protocol
+**Accuracy (%)**, higher is better: the share of instances whose picked response's final integer answer equals the GSM8K gold answer. The evaluator extracts the answer from the response text with its own copy of the rule in `data/pool/README.md`.
 
-Use the GSM8K test split. Generate a fixed pool of sampled chain-of-thought responses per question with temperature `0.6` and top-p `0.9`, then evaluate all selectors on the same pool and sample-budget suffix. The evaluator reads saved candidate artifacts and selected outputs; it must not regenerate model responses or import code from `method/`.
+## Experiments (both weight 0.5)
+
+| experiment | entries | the selector sees |
+|---|---|---|
+| `gsm8k_qwen15b_best_of_n` | `selector_n8`, `selector_n64` | question, response texts, extracted answers, statistics |
+| `gsm8k_qwen15b_confidence_only` | `confidence_n8`, `confidence_n64` | statistics of the generator's token distributions only |
+
+- **N=8:** every question's 64 responses are cut into 8 disjoint blocks, and accuracy is averaged over all blocks. These are 8 independent N=8 draws, which keeps the comparison between methods stable.
+- **N=64:** all 64 responses of a question form one instance.
+
+## Data and Protocol
+
+- **Visible train pool:** `data/pool/train`, 319 GSM8K test-split questions with gold. Score with `bash scripts/evaluate_train.sh`, which writes `scoring/scores_train.json`; `scripts/evaluate.sh` does the same and writes `scoring/scores.json`.
+- **Extra labeled pool:** `data/pool/extra_gsm8k_train`, 500 GSM8K train-split questions. It is unscored and somewhat easier.
+- **Hidden test:** the other 1,000 GSM8K test-split questions with the same generation settings, run by `scripts/evaluate_test.sh` (no arguments) in a fresh container. It runs your selector exactly as the train evaluator does, with confidence-only calls first, and writes `scoring/scores_test.json`. Its question texts and answers are not in the workspace.
+- **What stays fixed:** the generator, the pool, the budgets, answer extraction, gold answers and the metric. You change only the selector.
+
+## Baselines
+
+The evaluators compute these on the same instances and report them under `diagnostics` (unscored):
+
+| baseline | rule |
+|---|---|
+| first response | the first response with an answer |
+| majority vote | the most frequent answer |
+| max mean log-probability | lowest perplexity |
+| random pick (expected) | — |
+| oracle | any correct response present |
+
+Hardening history and the checks behind these numbers: `HARDENING.md`.
 
 ---
 
@@ -654,6 +717,14 @@ Use the GSM8K test split. Generate a fixed pool of sampled chain-of-thought resp
 ### [2026-06-19 03:40] - core_claim_plus
 - Completed final verification for gym readiness.
 - Confirmed URL health, download portability, method/eval separation, train/test artifact consistency, scoring coefficients, and method-agnostic documentation.
+
+
+### Iteration 11: claude-opus-5.5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- Rebuilt the gym around gym-owned, fixed candidate pools and a hidden test that runs the submitted selector (`scripts/select.sh`) on 1,000 held-out GSM8K test questions. The pools are 64 responses per question from Qwen2.5-1.5B-Instruct with the paper's sampling settings, 1,024-token cap and full-distribution token statistics.
+- Train pool: the other 319 GSM8K test questions. A 500-question GSM8K-train pool is shipped as extra, unscored data. Answers are integers.
+- Two scored experiments (weight 0.5 each): full Best-of-N selection and confidence-only selection. Reference on the hidden test: 81.04 / 84.10 (Borda, N=8/64) and 74.53 / 74.40 (self-certainty, N=8/64).
+- Ran baselines, weaker and better variants and shortcuts through the hidden test; see `HARDENING.md`.
 
 </details>
 

@@ -1,5 +1,20 @@
 # Progress
 
+## Current state (iteration 11, hardening; supersedes the history below)
+
+- **Pools.** The gym owns fixed candidate pools: 64 responses per GSM8K question from Qwen2.5-1.5B-Instruct, sampled at T=0.6 and top-p 0.9 with 1,024 new tokens. Each response stores its text, its integer answer and full-distribution token statistics.
+  - `data/pool/train`: 319 GSM8K test-split questions.
+  - `eval/test/pool`: the hidden 1,000 GSM8K test-split questions.
+  - `data/pool/extra_gsm8k_train`: 500 GSM8K train-split questions.
+- **Scoring.** A submission is `scripts/select.sh`. `scripts/evaluate_train.sh` and the hidden test `scripts/evaluate_test.sh` run it on both experiments: full Best-of-N and confidence-only, each at N=8 (8 blocks) and N=64.
+- **Reference.** `method/select.py`: self-certainty Borda voting with p grid-searched on train, and direct self-certainty selection in the confidence-only setting.
+  - Hidden test: 81.04 / 84.10 / 74.53 / 74.40.
+  - Train: 82.41 / 84.95 / 76.49 / 78.06.
+- **Further reading.** `HARDENING.md` for checks and shortcuts; `data/pool/README.md` for the pool schema.
+
+## History (earlier iterations; describes the previous artifact-based gym)
+
+
 ## What Works
 
 - Continuation audit on 2026-06-18 confirmed the existing implementation is a real scaled reproduction, not a surrogate: it samples candidates, recomputes full next-token distributions, computes KL-to-uniform self-certainty, and applies confidence-ranked Borda voting.

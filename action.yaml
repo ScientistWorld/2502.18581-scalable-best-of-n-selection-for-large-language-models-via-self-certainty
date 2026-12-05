@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "CPU job: reference on train + hidden test, then the hardening suite (baselines, weaker/better variants, 12 shortcuts) through the revised hidden test (two experiments, 1,000 held-out questions)."
+notes: "Hardened: gym-owned pools; hidden test runs the selector on 1,000 held-out GSM8K questions (full + confidence-only experiments). Reference 81.04/84.10/74.53/74.40; learned variant +6.91 (z 3.7); weaker variants lower; all listed shortcuts fail or tie (see HARDENING.md)."

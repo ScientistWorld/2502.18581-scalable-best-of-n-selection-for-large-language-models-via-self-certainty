@@ -1,3 +1,5 @@
+> **Superseded (iteration 11).** This describes the earlier artifact-based gym (agent-written candidate artifacts, 28-question test slice). The current design is described in `DETAILS.md`, `briefing/` and `HARDENING.md`.
+
 # Verification Report
 
 ## Initial Assessment

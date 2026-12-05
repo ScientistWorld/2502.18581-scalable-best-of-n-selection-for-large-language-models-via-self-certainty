@@ -64,3 +64,14 @@
 ### [2026-06-19 03:40] - core_claim_plus
 - Completed final verification for gym readiness.
 - Confirmed URL health, download portability, method/eval separation, train/test artifact consistency, scoring coefficients, and method-agnostic documentation.
+
+### [2026-12-05] - core_claim_plus
+- Hardening (final iteration):
+  - The gym now owns fixed 64-response pools (paper sampling settings, no truncation).
+  - The hidden test runs the selector on 1,000 held-out GSM8K test questions.
+  - A confidence-only experiment was added where the paper's method has headroom.
+- Reproduced in the paper's direction on the hidden test:
+  - Borda > majority vote: 81.04 vs 80.68 and 84.10 vs 83.90.
+  - Self-certainty > perplexity: 74.53 vs 73.21 and 74.40 vs 70.90.
+  - Self-certainty > first answer: 74.53 vs 70.38.
+- A learned aggregation beats the reference by 3.7 SE. All listed shortcuts fail or tie the reference (see HARDENING.md).

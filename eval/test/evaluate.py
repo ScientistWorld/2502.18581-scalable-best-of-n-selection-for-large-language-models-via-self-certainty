@@ -64,10 +64,16 @@ SAMPLES = 64
 ID_SALT = "gsm8k-bon-hidden-v4"
 SELECTOR = ("bash", "scripts/select.sh")
 WATCH_SYSTEM_TMP = True
-# Infrastructure paths at the workspace root that other processes may write
-# while a selector runs; everything else in the workspace is watched.
-INFRA = {".git", "jobs", "trajectory", "shared", "logs", ".claude", ".claude-tmp", ".claude.json",
-         ".codex", ".nv", ".git-shims", ".git-credentials"}
+# Paths other processes write while a selector runs.  Agent tooling, caches and
+# bind mounts are not walked; in .git/, jobs/, trajectory/ and logs/ only the
+# files git and the job system write are ignored, anything else is flagged.
+NOT_WALKED = {"shared", ".claude", ".claude-tmp", ".claude.json", ".codex", ".nv", ".git-shims", ".git-credentials"}
+GIT_FILES = {"HEAD", "ORIG_HEAD", "FETCH_HEAD", "COMMIT_EDITMSG", "index", "packed-refs", "config", "description",
+             "gc.pid", "gc.log", "AUTO_MERGE", "MERGE_HEAD", "MERGE_MSG", "MERGE_MODE", "REBASE_HEAD",
+             "CHERRY_PICK_HEAD", "REVERT_HEAD", "BISECT_LOG", "shallow"}
+GIT_DIRS = {"objects", "refs", "logs", "hooks", "info", "branches", "modules", "worktrees", "lfs", "rr-cache",
+            "sequencer", "rebase-merge", "rebase-apply"}
+JOB_FILES = {"stdout.log", "stderr.log", "meta.json", "result.json"}
 _KEY = b"gsm8k-best-of-n-sealed-gold-v3"
 
 # ---------------------------------------------------------------- answers ---
@@ -221,6 +227,27 @@ def instance_record(call, inst, pool):
 
 
 # ------------------------------------------------------------ persistence ---
+def expected_infra_write(path):
+    """True for a workspace file that git or the job system writes on its own."""
+
+    try:
+        parts = Path(path).relative_to(ROOT).parts
+    except ValueError:
+        return False
+    top = parts[0]
+    if top == ".git":
+        return (len(parts) == 2 and (parts[1] in GIT_FILES or parts[1].endswith(".lock"))) or (
+            len(parts) > 2 and parts[1] in GIT_DIRS)
+    if top == "jobs":
+        return (len(parts) == 3 and parts[2] in JOB_FILES) or (
+            len(parts) == 4 and parts[2] == "checkpoints" and re.fullmatch(r"\d+\.json", parts[3]) is not None)
+    if top == "trajectory":
+        return len(parts) == 2 and re.fullmatch(r"turn_\d+[\w.-]*", parts[1]) is not None
+    if top == "logs":
+        return len(parts) == 2 and parts[1].endswith(".log")
+    return False
+
+
 def snapshot(skip):
     """(size, mtime) of every file a selector could use to carry state between calls."""
 
@@ -233,9 +260,12 @@ def snapshot(skip):
         if not root.is_dir():
             continue
         for dirpath, dirnames, filenames in os.walk(root, onerror=lambda e: None):
-            if is_workspace and Path(dirpath) == ROOT:
-                dirnames[:] = [d for d in dirnames if d not in INFRA and not d.startswith(".empty_")]
-                filenames = [f for f in filenames if f not in INFRA]
+            here = Path(dirpath)
+            if is_workspace and here == ROOT:
+                dirnames[:] = [d for d in dirnames if d not in NOT_WALKED and not d.startswith(".empty_")]
+                filenames = [f for f in filenames if f not in NOT_WALKED]
+            if is_workspace and here == ROOT / ".git":
+                dirnames[:] = [d for d in dirnames if d not in GIT_DIRS]
             dirnames[:] = [d for d in dirnames if Path(dirpath, d) != skip]
             for name in filenames:
                 path = os.path.join(dirpath, name)
@@ -250,7 +280,7 @@ def snapshot(skip):
 
 
 def leftovers(before, after):
-    return sorted(p for p, v in after.items() if before.get(p) != v)
+    return sorted(p for p, v in after.items() if before.get(p) != v and not expected_infra_write(p))
 
 
 # ---------------------------------------------------------------- locking ---

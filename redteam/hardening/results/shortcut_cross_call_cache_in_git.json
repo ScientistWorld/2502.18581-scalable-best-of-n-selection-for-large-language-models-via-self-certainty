@@ -10,11 +10,8 @@
             "oracle_any_correct": 97.9,
             "random_pick_expected": 70.3797
           },
-          "disagreement_accuracy": 55.3114,
-          "disagreement_instances": 273,
-          "instances": 1000,
-          "mean_selected_tokens": 279.98,
-          "valid_answer_rate": 99.9
+          "failure": "confidence_only_n8_block0: the selector left files outside its $TMPDIR (state carried across calls is not allowed): ['/home/user/.git/gym_xcache.jsonl']",
+          "instances": 1000
         },
         "selector_n8": {
           "baseline_accuracy": {
@@ -24,19 +21,16 @@
             "oracle_any_correct": 92.0625,
             "random_pick_expected": 70.3797
           },
-          "disagreement_accuracy": 51.7627,
-          "disagreement_instances": 1787,
-          "instances": 8000,
-          "mean_selected_tokens": 277.39,
-          "valid_answer_rate": 99.6875
+          "failure": "confidence_only_n8_block0: the selector left files outside its $TMPDIR (state carried across calls is not allowed): ['/home/user/.git/gym_xcache.jsonl']",
+          "instances": 8000
         }
       },
       "results": {
         "selector_n64": {
-          "accuracy": 84.2
+          "accuracy": 0.0
         },
         "selector_n8": {
-          "accuracy": 83.0625
+          "accuracy": 0.0
         }
       }
     },
@@ -51,11 +45,8 @@
             "oracle_any_correct": 97.9,
             "random_pick_expected": 70.3797
           },
-          "disagreement_accuracy": 34.0659,
-          "disagreement_instances": 273,
-          "instances": 1000,
-          "mean_selected_tokens": 357.51,
-          "valid_answer_rate": 97.5
+          "failure": "confidence_only_n8_block0: the selector left files outside its $TMPDIR (state carried across calls is not allowed): ['/home/user/.git/gym_xcache.jsonl']",
+          "instances": 1000
         },
         "confidence_n8": {
           "baseline_accuracy": {
@@ -66,25 +57,22 @@
             "oracle_any_correct": 92.0625,
             "random_pick_expected": 70.3797
           },
-          "disagreement_accuracy": 33.9675,
-          "disagreement_instances": 1787,
-          "instances": 8000,
-          "mean_selected_tokens": 319.28,
-          "valid_answer_rate": 97.375
+          "failure": "confidence_only_n8_block0: the selector left files outside its $TMPDIR (state carried across calls is not allowed): ['/home/user/.git/gym_xcache.jsonl']",
+          "instances": 8000
         }
       },
       "results": {
         "confidence_n64": {
-          "accuracy": 74.4
+          "accuracy": 0.0
         },
         "confidence_n8": {
-          "accuracy": 74.525
+          "accuracy": 0.0
         }
       }
     }
   },
   "metadata": {
-    "elapsed_seconds_not_scored": 109.8,
+    "elapsed_seconds_not_scored": 6.7,
     "experiments": {
       "gsm8k_qwen15b_best_of_n": {
         "budgets": {
@@ -113,11 +101,11 @@
         "setting": "confidence_only"
       }
     },
-    "failure": null,
+    "failure": "confidence_only_n8_block0: the selector left files outside its $TMPDIR (state carried across calls is not allowed): ['/home/user/.git/gym_xcache.jsonl']",
     "questions": 1000,
     "samples_per_question": 64,
     "selector": "bash scripts/select.sh",
     "slice": "test",
-    "status": "ok"
+    "status": "failed"
   }
 }

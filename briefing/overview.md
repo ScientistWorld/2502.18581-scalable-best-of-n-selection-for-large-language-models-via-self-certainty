@@ -3,14 +3,24 @@
 - **Paper ID:** 2502.18581
 - **Title:** Scalable Best-of-N Selection for Large Language Models via Self-Certainty
 - **Domain:** Large Language Models / Test-Time Reasoning
-- **TL;DR:** The paper selects better sampled LLM responses by scoring how peaked the model's own token distributions are, then using that score directly or as a rank weight in answer voting.
+- **TL;DR:** Pick better sampled LLM responses by scoring how peaked the model's own token distributions are, either directly or as a rank weight in answer voting.
 
 ## Short Summary
 
-Best-of-N sampling can improve LLM reasoning, but reward models are expensive and majority voting is limited to tasks with comparable final answers. This paper proposes self-certainty, an internal confidence score computed from the model's next-token probability distributions during generation. For math-style tasks, the score is combined with Borda voting over extracted answers. The reported results show improved GSM8K, MATH, LiveBench-Math, and CRUXEval-O selection accuracy versus first-answer, perplexity, and self-consistency baselines.
+Best-of-N sampling improves LLM reasoning, but reward models are expensive and majority voting needs comparable final answers. The paper proposes self-certainty, the average KL divergence of the model's next-token distributions from uniform, as an internal confidence score. For math-style tasks it combines the score with Borda voting over extracted answers. It reports gains over first-answer, perplexity and self-consistency baselines on GSM8K, MATH, LiveBench-Math and CRUXEval-O, plus generalization to code generation.
+
+## This Gym
+
+- **Generator and pools:** Qwen2.5-1.5B-Instruct instead of the paper's Llama-3.1-8B-Instruct. Fixed pools of 64 responses per GSM8K question.
+- **Split:** a hidden test of 1,000 GSM8K test questions; the other 319 are visible.
+- **Two experiments:** full Best-of-N selection, and confidence-only selection (no text or answers visible). Each is scored at N=8 and N=64.
 
 ## Key Results
 
-- On GSM8K with Llama-3.1-8B-Instruct at `N=8`, Table 1 reports 89.57% accuracy for Borda voting with `p=0.3` versus 89.42% for self-consistency and 87.01% for perplexity selection.
-- On MATH at `N=64`, Table 1 reports 64.10% accuracy for Borda voting with `p=1.2` versus 63.40% for self-consistency.
-- Direct self-certainty selection improves over first-answer and perplexity on several reported settings, while Borda voting gives the strongest fixed-answer results.
+| | paper (Llama-3.1-8B-Instruct, GSM8K) | this gym (hidden test) |
+|---|---|---|
+| Borda vs self-consistency, N=8 | 89.57 vs 89.42 | 81.04 vs 80.68 |
+| Borda vs self-consistency, N=64 | 91.07 vs 90.99 | 84.10 vs 83.90 |
+| Self-certainty vs perplexity, N=8 | 87.32 vs 87.01 | 74.53 vs 73.21 |
+| Self-certainty vs perplexity, N=64 | 88.90 vs 87.81 | 74.40 vs 70.90 |
+| Self-certainty vs first answer, N=8 | 87.32 vs 82.08 | 74.53 vs 70.38 |
